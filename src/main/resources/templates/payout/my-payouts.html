@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>My Payouts · SegeraPay</title></head>
+<body>
+<main>
+    <div class="page-header">
+        <div>
+            <h1>My payouts</h1>
+            <p class="text-muted mb-0">Follow every payout from Submitted to Credited.</p>
+        </div>
+        <a th:href="@{/my-payouts/new}" class="btn btn-primary"><i class="bi bi-file-earmark-plus me-1"></i>Submit a claim</a>
+    </div>
+    <div class="row g-3">
+        <div class="col-md-6" th:each="p : ${payouts}">
+            <a th:href="@{/my-payouts/{id}(id=${p.id})}" class="text-decoration-none text-reset">
+                <div class="card card-body h-100">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <div class="fw-semibold" th:text="${p.type.label}">Type</div>
+                            <div class="small text-muted"><span class="mono" th:text="${p.id}"></span> &middot;
+                                <span th:text="${#temporals.format(p.createdAt, 'dd MMM yyyy')}"></span></div>
+                        </div>
+                        <div class="fs-5 fw-bold"><span th:replace="~{fragments/ui :: money(${p.amount})}"></span></div>
+                    </div>
+                    <ol class="tracker" th:with="step=${p.progressStep}, failed=${p.status.name() == 'REJECTED' or p.status.name() == 'CANCELLED'}">
+                        <li class="done">Submitted</li>
+                        <li th:classappend="${failed} ? 'failed' : (${step >= 2} ? 'done')" th:text="${failed} ? ${p.status.label} : 'Under review'">Under review</li>
+                        <li th:classappend="${step >= 3} ? 'done'">Credited</li>
+                    </ol>
+                </div>
+            </a>
+        </div>
+        <div class="col-12" th:if="${#lists.isEmpty(payouts)}">
+            <div class="card placeholder-box"><p class="text-muted mb-0">You have no payouts yet.</p></div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

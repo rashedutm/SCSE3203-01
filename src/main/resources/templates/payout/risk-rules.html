@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Risk Rules · SegeraPay</title></head>
+<body>
+<main>
+    <div class="page-header">
+        <div>
+            <h1>Risk rules &amp; thresholds</h1>
+            <p class="text-muted mb-0">Each rule a payout breaks adds points. The total decides the risk level.</p>
+        </div>
+    </div>
+    <form method="post" th:action="@{/payouts/fraud/rules}">
+        <div class="card mb-3">
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead><tr><th>On</th><th>Rule</th><th style="width:170px">Threshold</th><th style="width:120px">Points</th></tr></thead>
+                    <tbody>
+                    <tr th:each="r : ${rules}">
+                        <td><input class="form-check-input" type="checkbox" th:name="${r.code} + '_enabled'" th:checked="${r.enabled}"
+                                   th:aria-label="'Enable ' + ${r.name}"></td>
+                        <td><div class="fw-semibold" th:text="${r.name}">Name</div>
+                            <div class="small text-muted" th:text="${risk.describe(r)}">Description</div></td>
+                        <td>
+                            <div class="input-group input-group-sm" th:if="${r.code != 'R4'}">
+                                <input type="number" step="any" min="0" class="form-control" th:name="${r.code} + '_threshold'"
+                                       th:value="${r.threshold}" th:aria-label="${r.name} + ' threshold'">
+                                <span class="input-group-text" th:text="${r.unit}">unit</span>
+                            </div>
+                            <span class="small text-muted" th:if="${r.code == 'R4'}">Uses policy coverage</span>
+                        </td>
+                        <td><input type="number" min="0" max="100" class="form-control form-control-sm" th:name="${r.code} + '_points'"
+                                   th:value="${r.points}" th:aria-label="${r.name} + ' points'"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card card-body mb-3">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label small" for="mediumFrom">Medium risk from (points)</label>
+                    <input type="number" min="0" class="form-control" id="mediumFrom" name="mediumFrom" th:value="${risk.mediumFrom}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small" for="highFrom">High risk from (points)</label>
+                    <input type="number" min="0" class="form-control" id="highFrom" name="highFrom" th:value="${risk.highFrom}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small" for="autoApproveLimit">Auto-approve low risk up to (RM)</label>
+                    <input type="number" step="0.01" min="0" class="form-control" id="autoApproveLimit" name="autoApproveLimit" th:value="${risk.autoApproveLimit}">
+                </div>
+            </div>
+        </div>
+        <div class="d-flex justify-content-end"><button class="btn btn-primary" type="submit"><i class="bi bi-save me-1"></i>Save rules</button></div>
+    </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Approval Queue · SegeraPay</title></head>
+<body>
+<main>
+    <div class="page-header">
+        <div>
+            <h1>Approval queue</h1>
+            <p class="text-muted mb-0">Highest risk first. Payouts at or below
+                <span th:replace="~{fragments/ui :: money(${autoApproveLimit})}"></span> with low risk are approved automatically.</p>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header" th:text="${#lists.size(queue)} + ' payout(s) waiting'">0 waiting</div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>Payout</th><th>Customer</th><th>Type</th><th class="text-end">Amount</th><th>Risk</th><th>Why flagged</th><th>Maker</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="p : ${queue}">
+                    <td class="mono fw-semibold" th:text="${p.id}">ID</td>
+                    <td th:text="${p.customer.name}">Name</td>
+                    <td th:text="${p.type.label}">Type</td>
+                    <td class="text-end"><span th:replace="~{fragments/ui :: money(${p.amount})}"></span></td>
+                    <td><span th:replace="~{fragments/ui :: riskBadge(${p.riskLevel})}"></span></td>
+                    <td class="small text-muted" style="max-width:260px">
+                        <span th:if="${#lists.isEmpty(p.riskReasons)}">-</span>
+                        <span th:each="r, st : ${p.riskReasons}" th:text="${r.split(':')[0]} + ${st.last ? '' : ', '}"></span>
+                    </td>
+                    <td class="small" th:text="${p.createdBy}">Maker</td>
+                    <td class="text-end"><a th:href="@{/payouts/{id}(id=${p.id})}" class="btn btn-sm btn-primary">Review</a></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(queue)}"><td colspan="8" class="text-center text-muted py-5"><i class="bi bi-check2-all fs-3 d-block mb-2"></i>All caught up. No payouts are waiting.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>

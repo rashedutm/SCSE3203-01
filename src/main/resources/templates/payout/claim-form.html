@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Submit a Claim · SegeraPay</title></head>
+<body>
+<main>
+    <div class="page-header">
+        <div>
+            <h1>Submit a claim</h1>
+            <p class="text-muted mb-0">A claims officer checks it, then finance approves it and your eWallet is credited.</p>
+        </div>
+    </div>
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <form class="card card-body" method="post" th:action="@{/my-payouts/new}" th:object="${form}" novalidate>
+                <div class="mb-3" th:if="${policy != null}">
+                    <label class="form-label">Policy</label>
+                    <input class="form-control" disabled th:value="${policy.policyNo} + ' · ' + ${policy.policyName}">
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label" for="type">Claim type</label>
+                        <select class="form-select" id="type" th:field="*{type}" th:errorclass="is-invalid">
+                            <option th:each="t : ${types}" th:value="${t}" th:text="${t.label}"></option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{type}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="amount">Amount claimed (RM)</label>
+                        <div class="input-group has-validation">
+                            <span class="input-group-text">RM</span>
+                            <input type="number" step="0.01" min="0" class="form-control" id="amount" th:field="*{amount}" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{amount}"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="remarks">What happened?</label>
+                    <textarea class="form-control" id="remarks" rows="4" th:field="*{remarks}" th:errorclass="is-invalid"
+                              placeholder="Briefly describe your claim"></textarea>
+                    <div class="invalid-feedback" th:errors="*{remarks}"></div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" for="doc">Supporting document <span class="text-muted small">(upload added in Phase 2)</span></label>
+                    <input class="form-control" type="file" id="doc" disabled>
+                </div>
+                <div class="d-flex gap-2 justify-content-end">
+                    <a th:href="@{/my-payouts}" class="btn btn-light">Cancel</a>
+                    <button class="btn btn-primary" type="submit">Submit claim</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Payout Detail · SegeraPay</title></head>
+<body>
+<main th:with="role=${currentUser.role.name()}, p=${payout}">
+    <div class="page-header">
+        <div>
+            <nav aria-label="breadcrumb"><ol class="breadcrumb small mb-1">
+                <li class="breadcrumb-item"><a th:href="${role == 'FINANCE_OFFICER'} ? @{/payouts/approvals} : @{/payouts}"
+                    th:text="${role == 'FINANCE_OFFICER'} ? 'Approval queue' : 'Payouts'">Payouts</a></li>
+                <li class="breadcrumb-item active" th:text="${p.id}">ID</li>
+            </ol></nav>
+            <h1 class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="mono" th:text="${p.id}">ID</span>
+                <span th:replace="~{fragments/ui :: statusBadge(${p.status})}"></span>
+            </h1>
+        </div>
+        <!-- Claims officer actions -->
+        <div class="d-flex gap-2 flex-wrap" th:if="${role == 'CLAIMS_OFFICER' and p.status.editable}">
+            <form th:if="${p.status.name() == 'SUBMITTED'}" th:action="@{/payouts/{id}/forward(id=${p.id})}" method="post">
+                <button class="btn btn-primary"><i class="bi bi-send me-1"></i>Verify &amp; send for approval</button>
+            </form>
+            <a th:href="@{/payouts/{id}/edit(id=${p.id})}" class="btn btn-outline-primary"><i class="bi bi-pencil me-1"></i>Edit</a>
+            <form th:action="@{/payouts/{id}/cancel(id=${p.id})}" method="post">
+                <button class="btn btn-outline-danger" data-confirm="Cancel this payout?"><i class="bi bi-x-circle me-1"></i>Cancel payout</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <div class="card mb-3">
+                <div class="card-header">Payout details</div>
+                <div class="card-body">
+                    <dl class="dl-grid">
+                        <dt>Customer</dt><dd th:text="${p.customer.name}">Name</dd>
+                        <dt>Policy</dt><dd><span class="mono" th:text="${p.customer.policyNo}"></span> &middot; <span th:text="${p.customer.policyName}"></span></dd>
+                        <dt>Policy coverage</dt><dd><span th:replace="~{fragments/ui :: money(${p.customer.coverage})}"></span></dd>
+                        <dt>Type</dt><dd th:text="${p.type.label}">Type</dd>
+                        <dt>Amount</dt><dd class="fs-5 fw-bold"><span th:replace="~{fragments/ui :: money(${p.amount})}"></span></dd>
+                        <dt>Remarks</dt><dd th:text="${p.remarks ?: '-'}">Remarks</dd>
+                        <dt>Source</dt><dd th:text="${p.source}">Source</dd>
+                        <dt>Created by (maker)</dt><dd th:text="${p.createdBy} + ' · ' + ${#temporals.format(p.createdAt, 'dd MMM yyyy, HH:mm')}">Maker</dd>
+                        <th:block th:if="${p.decisionBy != null}">
+                            <dt>Decision by (checker)</dt><dd th:text="${p.decisionBy} + ' · ' + ${#temporals.format(p.decisionAt, 'dd MMM yyyy, HH:mm')}">Checker</dd>
+                            <dt>Decision remarks</dt><dd th:text="${p.decisionRemarks}">Remarks</dd>
+                        </th:block>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <!-- Fraud & Risk panel -->
+            <div class="card mb-3">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span>Fraud risk check</span>
+                    <span th:replace="~{fragments/ui :: riskBadge(${p.riskLevel})}"></span>
+                </div>
+                <div class="card-body">
+                    <div class="risk-box mb-0" th:classappend="'risk-' + ${#strings.toLowerCase(p.riskLevel.name())}">
+                        <div class="fw-semibold mb-1">Risk score: <span th:text="${p.riskScore}">0</span> points</div>
+                        <ul class="small mb-0 ps-3" th:unless="${#lists.isEmpty(p.riskReasons)}">
+                            <li th:each="r : ${p.riskReasons}" th:text="${r}">Reason</li>
+                        </ul>
+                        <div class="small text-muted" th:if="${#lists.isEmpty(p.riskReasons)}">No fraud rules were triggered.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Finance officer: approve / reject (Approval & Disbursement) -->
+            <div class="card" th:if="${role == 'FINANCE_OFFICER' and p.status.name() == 'PENDING_APPROVAL'}">
+                <div class="card-header">Decision</div>
+                <div class="card-body">
+                    <div class="alert alert-danger small py-2" th:if="${p.riskLevel.name() == 'HIGH'}">
+                        <i class="bi bi-exclamation-triangle me-1"></i>High risk. Check the reasons above before approving.
+                    </div>
+                    <form method="post" id="decisionForm">
+                        <label class="form-label small" for="remarks">Remarks <span class="text-muted">(required to reject)</span></label>
+                        <textarea class="form-control mb-3" id="remarks" name="remarks" rows="3" placeholder="e.g. Hospital bill verified"></textarea>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-primary flex-fill" th:formaction="@{/payouts/{id}/approve(id=${p.id})}"
+                                    data-confirm="Approve and credit this amount to the customer's eWallet?">
+                                <i class="bi bi-check2-circle me-1"></i>Approve &amp; credit</button>
+                            <button class="btn btn-outline-danger flex-fill" th:formaction="@{/payouts/{id}/reject(id=${p.id})}">
+                                <i class="bi bi-x-circle me-1"></i>Reject</button>
+                        </div>
+                    </form>
+                    <p class="small text-muted mt-3 mb-0">Approving credits the eWallet in the same database transaction.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

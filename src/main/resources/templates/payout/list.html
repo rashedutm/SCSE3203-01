@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<!--
+  EXAMPLE PAGE FOR THE TEAM: copy this structure for your own pages.
+  1. th:replace on <html> pulls in the shared layout (header, sidebar, footer).
+  2. Put the page title in <title> and everything else inside <main>.
+-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Payouts · SegeraPay</title></head>
+<body>
+<main>
+    <div class="page-header">
+        <div>
+            <h1>Payouts</h1>
+            <p class="text-muted mb-0">Search payout entitlements by customer, type, status or date.</p>
+        </div>
+        <a th:if="${currentUser.role.name() == 'CLAIMS_OFFICER'}" th:href="@{/payouts/new}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i>Create payout</a>
+    </div>
+
+    <form class="card card-body mb-3" method="get" th:action="@{/payouts}">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small" for="q">Search</label>
+                <input class="form-control" id="q" name="q" th:value="${q}" placeholder="Payout ID, customer or policy no.">
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small" for="type">Type</label>
+                <select class="form-select" id="type" name="type">
+                    <option value="">All</option>
+                    <option th:each="t : ${types}" th:value="${t}" th:text="${t.label}" th:selected="${t == type}"></option>
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small" for="status">Status</label>
+                <select class="form-select" id="status" name="status">
+                    <option value="">All</option>
+                    <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}" th:selected="${s == status}"></option>
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small" for="from">From</label>
+                <input type="date" class="form-control" id="from" name="from" th:value="${from}">
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small" for="to">To</label>
+                <input type="date" class="form-control" id="to" name="to" th:value="${to}">
+            </div>
+            <div class="col-12 d-flex gap-2 justify-content-end">
+                <a th:href="@{/payouts}" class="btn btn-light">Clear</a>
+                <button class="btn btn-primary" type="submit"><i class="bi bi-search me-1"></i>Search</button>
+            </div>
+        </div>
+    </form>
+
+    <div class="card">
+        <div class="card-header" th:text="${#lists.size(payouts)} + ' payout(s)'">0 payouts</div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                <tr><th>Payout</th><th>Customer</th><th>Policy</th><th>Type</th><th class="text-end">Amount</th><th>Risk</th><th>Status</th><th>Created</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${payouts}">
+                    <td><a th:href="@{/payouts/{id}(id=${p.id})}" class="mono fw-semibold" th:text="${p.id}">ID</a></td>
+                    <td th:text="${p.customer.name}">Name</td>
+                    <td class="mono small" th:text="${p.customer.policyNo}">Policy</td>
+                    <td th:text="${p.type.label}">Type</td>
+                    <td class="text-end"><span th:replace="~{fragments/ui :: money(${p.amount})}"></span></td>
+                    <td><span th:replace="~{fragments/ui :: riskBadge(${p.riskLevel})}"></span></td>
+                    <td><span th:replace="~{fragments/ui :: statusBadge(${p.status})}"></span></td>
+                    <td class="small text-muted text-nowrap" th:text="${#temporals.format(p.createdAt, 'dd MMM yyyy')}">Date</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(payouts)}">
+                    <td colspan="8" class="text-center text-muted py-5">No payouts match your search.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>

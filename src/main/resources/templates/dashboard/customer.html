@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Dashboard · SegeraPay</title></head>
+<body>
+<main>
+    <div class="page-header">
+        <div>
+            <h1 th:text="'Hi, ' + ${currentUser.name.split(' ')[0]}">Hi</h1>
+            <p class="text-muted mb-0">Here is where your money is.</p>
+        </div>
+        <a th:href="@{/my-payouts/new}" class="btn btn-primary"><i class="bi bi-file-earmark-plus me-1"></i>Submit a claim</a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-6 col-xl-4">
+            <!-- eWallet (Tanzid): replace with the real balance in Phase 2 -->
+            <div class="card stat-card" style="background:linear-gradient(135deg,#0f766e,#0f4f63);color:#fff;border:0">
+                <div class="d-flex justify-content-between">
+                    <span class="stat-label" style="color:#cde8e4">eWallet balance <span class="demo-tag">DEMO</span></span>
+                    <i class="bi bi-wallet2 fs-4"></i>
+                </div>
+                <div class="stat-value">RM 4,970.00</div>
+                <div class="d-flex gap-2 mt-3">
+                    <a th:href="@{/wallet/withdraw}" class="btn btn-sm btn-light">Withdraw</a>
+                    <a th:href="@{/reinvest}" class="btn btn-sm btn-outline-light">Reinvest</a>
+                    <a th:href="@{/donate}" class="btn btn-sm btn-outline-light">Donate</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-4">
+            <div class="card stat-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-label">Payouts in progress</div>
+                        <div class="stat-value" th:text="${#lists.size(myPayouts.?[status.name() == 'SUBMITTED' or status.name() == 'PENDING_APPROVAL'])}">0</div>
+                    </div>
+                    <div class="stat-icon icon-amber"><i class="bi bi-hourglass-split"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-4">
+            <!-- Policy (Arnob) -->
+            <div class="card stat-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-label">Active policies <span class="demo-tag">DEMO</span></div>
+                        <div class="stat-value">2</div>
+                    </div>
+                    <div class="stat-icon icon-blue"><i class="bi bi-shield-check"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between">
+                    <span>My recent payouts</span>
+                    <a th:href="@{/my-payouts}" class="small">View all</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead><tr><th>Payout</th><th>Type</th><th class="text-end">Amount</th><th>Status</th></tr></thead>
+                        <tbody>
+                        <tr th:each="p : ${myPayouts}">
+                            <td><a th:href="@{/my-payouts/{id}(id=${p.id})}" class="mono" th:text="${p.id}">ID</a></td>
+                            <td th:text="${p.type.label}">Type</td>
+                            <td class="text-end"><span th:replace="~{fragments/ui :: money(${p.amount})}"></span></td>
+                            <td><span th:replace="~{fragments/ui :: statusBadge(${p.status})}"></span></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(myPayouts)}"><td colspan="4" class="text-muted text-center py-4">No payouts yet.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <!-- Smart Advisor (Arnob) -->
+            <div class="card h-100">
+                <div class="card-header"><i class="bi bi-lightbulb me-1 text-warning"></i>Smart advice <span class="demo-tag">DEMO</span></div>
+                <div class="card-body">
+                    <p class="mb-2">You have <strong>RM 4,970.00</strong> sitting idle in your wallet.</p>
+                    <p class="text-muted small">Moving RM 3,000 into a savings plan could earn an estimated RM 105 a year.</p>
+                    <a th:href="@{/advisor}" class="btn btn-outline-primary btn-sm">See recommendation</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

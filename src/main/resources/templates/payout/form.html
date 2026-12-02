@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Create Payout · SegeraPay</title></head>
+<body>
+<main>
+    <div class="page-header">
+        <div>
+            <nav aria-label="breadcrumb"><ol class="breadcrumb small mb-1">
+                <li class="breadcrumb-item"><a th:href="@{/payouts}">Payouts</a></li>
+                <li class="breadcrumb-item active" th:text="${editId != null} ? ${editId} : 'New'">New</li>
+            </ol></nav>
+            <h1 th:text="${editId != null} ? 'Edit payout ' + ${editId} : 'Create payout'">Create payout</h1>
+            <p class="text-muted mb-0">The payout is risk-scored when saved, then goes to a finance officer for approval.</p>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <form class="card card-body" method="post" novalidate th:object="${form}"
+                  th:action="${editId != null} ? @{/payouts/{id}/edit(id=${editId})} : @{/payouts/new}">
+                <div class="mb-3">
+                    <label class="form-label" for="customerEmail">Customer and policy</label>
+                    <select class="form-select" id="customerEmail" th:field="*{customerEmail}" th:errorclass="is-invalid">
+                        <option value="">Choose a customer…</option>
+                        <option th:each="c : ${customers}" th:value="${c.email}"
+                                th:text="${c.name} + ' · ' + ${c.policyNo} + ' (' + ${c.policyName} + ')'"></option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{customerEmail}"></div>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label" for="type">Payout type</label>
+                        <select class="form-select" id="type" th:field="*{type}" th:errorclass="is-invalid">
+                            <option value="">Choose a type…</option>
+                            <option th:each="t : ${types}" th:value="${t}" th:text="${t.label}"></option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{type}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="amount">Amount (RM)</label>
+                        <div class="input-group has-validation">
+                            <span class="input-group-text">RM</span>
+                            <input type="number" step="0.01" min="0" class="form-control" id="amount"
+                                   th:field="*{amount}" th:errorclass="is-invalid" placeholder="0.00">
+                            <div class="invalid-feedback" th:errors="*{amount}"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" for="remarks">Supporting remarks</label>
+                    <textarea class="form-control" id="remarks" rows="4" th:field="*{remarks}" th:errorclass="is-invalid"
+                              placeholder="e.g. Workshop invoice no. INV-2231 attached"></textarea>
+                    <div class="invalid-feedback" th:errors="*{remarks}"></div>
+                </div>
+                <div class="d-flex gap-2 justify-content-end">
+                    <a th:href="${editId != null} ? @{/payouts/{id}(id=${editId})} : @{/payouts}" class="btn btn-light">Cancel</a>
+                    <button class="btn btn-primary" type="submit" th:text="${editId != null} ? 'Save changes' : 'Create payout'">Create payout</button>
+                </div>
+            </form>
+        </div>
+        <div class="col-lg-4">
+            <div class="card card-body small">
+                <h2 class="h6"><i class="bi bi-info-circle me-1"></i>What happens next</h2>
+                <ol class="ps-3 mb-0 text-muted">
+                    <li class="mb-1">Fraud rules give the payout a <strong>Low / Medium / High</strong> risk level.</li>
+                    <li class="mb-1">Low-risk payouts under the auto-approval limit are credited straight away.</li>
+                    <li class="mb-1">Others wait in the finance officer's approval queue.</li>
+                    <li><strong>Maker-checker:</strong> you created it, so you cannot approve it.</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

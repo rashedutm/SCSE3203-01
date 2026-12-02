@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Payout Report · SegeraPay</title></head>
+<body>
+<main>
+    <div class="page-header">
+        <div>
+            <h1>Payout history report</h1>
+            <p class="text-muted mb-0">Totals by payout type and status.</p>
+        </div>
+        <button class="btn btn-outline-primary" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print</button>
+    </div>
+    <div class="row g-3 mb-3">
+        <div class="col-lg-7"><div class="card h-100"><div class="card-header">Amount by type (RM)</div>
+            <div class="card-body"><canvas id="typeChart" height="230"></canvas></div></div></div>
+        <div class="col-lg-5"><div class="card h-100"><div class="card-header">Payouts by status</div>
+            <div class="card-body"><canvas id="statusChart" height="230"></canvas></div></div></div>
+    </div>
+    <div class="card">
+        <div class="card-header">Totals by type</div>
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead><tr><th>Type</th><th class="text-end">Total amount</th></tr></thead>
+                <tbody>
+                <tr th:each="e : ${byType}"><td th:text="${e.key}">Type</td>
+                    <td class="text-end"><span th:replace="~{fragments/ui :: money(${e.value})}"></span></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <script th:inline="javascript">
+        const byType = /*[[${byType}]]*/ {};
+        const byStatus = /*[[${byStatus}]]*/ {};
+        new Chart(document.getElementById('typeChart'), {
+            type: 'bar',
+            data: { labels: Object.keys(byType), datasets: [{ label: 'RM', data: Object.values(byType), backgroundColor: '#0f766e', borderRadius: 6 }] },
+            options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+        });
+        new Chart(document.getElementById('statusChart'), {
+            type: 'doughnut',
+            data: { labels: Object.keys(byStatus), datasets: [{ data: Object.values(byStatus),
+                backgroundColor: ['#94a3b8', '#f0a500', '#0f766e', '#d92d20', '#334155'], borderWidth: 2 }] },
+            options: { plugins: { legend: { position: 'bottom' } }, cutout: '62%' }
+        });
+    </script>
+</main>
+</body>
+</html>

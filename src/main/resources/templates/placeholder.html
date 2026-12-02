@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title th:text="${pageTitle} + ' · SegeraPay'">Coming soon</title></head>
+<body>
+<main>
+    <div th:replace="~{fragments/ui :: pageHeader(${pageTitle}, ${section != null ? section.title : null})}"></div>
+    <div class="card placeholder-box">
+        <div><i class="bi bi-cone-striped"></i></div>
+        <h2 class="h4 mt-3">This page is being built</h2>
+        <p class="text-muted mb-1" th:if="${section != null and section.owner != null}">
+            Module owner: <strong th:text="${section.owner}">Name</strong> &middot;
+            <span th:text="${section.title}">Section</span>
+        </p>
+        <p class="text-muted small mb-0">
+            It replaces this placeholder in Phase 1. See README &rarr; "Adding your pages".
+        </p>
+    </div>
+</main>
+</body>
+</html>

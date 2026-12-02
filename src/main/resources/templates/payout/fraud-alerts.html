@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Fraud Alerts · SegeraPay</title></head>
+<body>
+<main>
+    <div class="page-header">
+        <div>
+            <h1>Fraud &amp; risk alerts</h1>
+            <p class="text-muted mb-0">Every payout is scored before it reaches the approval queue.</p>
+        </div>
+        <a th:if="${currentUser.role.name() == 'ADMIN'}" th:href="@{/payouts/fraud/rules}" class="btn btn-outline-primary">
+            <i class="bi bi-sliders me-1"></i>Adjust risk rules</a>
+    </div>
+    <div class="row g-3 mb-4">
+        <div class="col-4"><div class="card stat-card"><div class="stat-label">High risk</div><div class="stat-value text-danger" th:text="${high}">0</div></div></div>
+        <div class="col-4"><div class="card stat-card"><div class="stat-label">Medium risk</div><div class="stat-value" style="color:#9a6b00" th:text="${medium}">0</div></div></div>
+        <div class="col-4"><div class="card stat-card"><div class="stat-label">Low risk</div><div class="stat-value text-success" th:text="${low}">0</div></div></div>
+    </div>
+    <div class="row g-3 mb-4">
+        <div class="col-lg-4"><div class="card h-100"><div class="card-header">Risk level mix</div>
+            <div class="card-body"><canvas id="riskChart" height="240"></canvas></div></div></div>
+        <div class="col-lg-8"><div class="card h-100"><div class="card-header">Payouts flagged by each rule</div>
+            <div class="card-body"><canvas id="ruleChart" height="240"></canvas></div></div></div>
+    </div>
+    <div class="card">
+        <div class="card-header">Flagged payouts (medium and high)</div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>Payout</th><th>Customer</th><th class="text-end">Amount</th><th>Risk</th><th>Reasons</th><th>Status</th></tr></thead>
+                <tbody>
+                <tr th:each="p : ${flagged}">
+                    <td><a th:href="@{/payouts/{id}(id=${p.id})}" class="mono fw-semibold" th:text="${p.id}">ID</a></td>
+                    <td th:text="${p.customer.name}">Name</td>
+                    <td class="text-end"><span th:replace="~{fragments/ui :: money(${p.amount})}"></span></td>
+                    <td><span th:replace="~{fragments/ui :: riskBadge(${p.riskLevel})}"></span>
+                        <div class="small text-muted" th:text="${p.riskScore} + ' pts'"></div></td>
+                    <td class="small"><div th:each="r : ${p.riskReasons}" th:text="${r}">Reason</div></td>
+                    <td><span th:replace="~{fragments/ui :: statusBadge(${p.status})}"></span></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(flagged)}"><td colspan="6" class="text-center text-muted py-4">No flagged payouts.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <script th:inline="javascript">
+        const counts = /*[[${ {high, medium, low} }]]*/ [];
+        const byRule = /*[[${byRule}]]*/ {};
+        new Chart(document.getElementById('riskChart'), {
+            type: 'doughnut',
+            data: { labels: ['High', 'Medium', 'Low'], datasets: [{ data: counts, backgroundColor: ['#d92d20', '#f0a500', '#2e9e57'], borderWidth: 2 }] },
+            options: { plugins: { legend: { position: 'bottom' } }, cutout: '62%' }
+        });
+        new Chart(document.getElementById('ruleChart'), {
+            type: 'bar',
+            data: { labels: Object.keys(byRule), datasets: [{ label: 'Payouts flagged', data: Object.values(byRule), backgroundColor: '#d97706', borderRadius: 6 }] },
+            options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 } } } }
+        });
+    </script>
+</main>
+</body>
+</html>

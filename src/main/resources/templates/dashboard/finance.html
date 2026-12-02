@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Dashboard · SegeraPay</title></head>
+<body>
+<main>
+    <div class="page-header">
+        <div>
+            <h1>Finance Officer Dashboard</h1>
+            <p class="text-muted mb-0">Approve payouts, process withdrawals and check reconciliation.</p>
+        </div>
+        <a th:href="@{/payouts/approvals}" class="btn btn-primary"><i class="bi bi-check2-square me-1"></i>Open approval queue</a>
+    </div>
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3"><div class="card stat-card"><div class="d-flex justify-content-between"><div><div class="stat-label">Pending approval</div><div class="stat-value" th:text="${pending}">0</div></div><div class="stat-icon icon-amber"><i class="bi bi-hourglass-split"></i></div></div><div class="small text-muted mt-1">Worth <span th:replace="~{fragments/ui :: money(${pendingTotal})}"></span></div></div></div>
+        <div class="col-6 col-xl-3"><div class="card stat-card"><div class="d-flex justify-content-between"><div><div class="stat-label">High risk in queue</div><div class="stat-value text-danger" th:text="${highRisk}">0</div></div><div class="stat-icon icon-red"><i class="bi bi-exclamation-triangle"></i></div></div></div></div>
+        <div class="col-6 col-xl-3"><div class="card stat-card"><div class="d-flex justify-content-between"><div><div class="stat-label">Total credited</div><div class="stat-value fs-4"><span th:replace="~{fragments/ui :: money(${creditedTotal})}"></span></div></div><div class="stat-icon icon-teal"><i class="bi bi-cash-stack"></i></div></div></div></div>
+        <div class="col-6 col-xl-3"><!-- eWallet (Tanzid) --><a th:href="@{/withdrawals}" class="text-decoration-none text-reset"><div class="card stat-card"><div class="d-flex justify-content-between"><div><div class="stat-label">Withdrawals to process <span class="demo-tag">DEMO</span></div><div class="stat-value">4</div></div><div class="stat-icon icon-blue"><i class="bi bi-arrow-left-right"></i></div></div></div></a></div>
+    </div>
+    <div class="card">
+        <div class="card-header d-flex justify-content-between"><span>Next in the approval queue (highest risk first)</span><a th:href="@{/payouts/approvals}" class="small">View all</a></div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>Payout</th><th>Customer</th><th>Type</th><th class="text-end">Amount</th><th>Risk</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="p : ${queue}">
+                    <td class="mono" th:text="${p.id}">ID</td>
+                    <td th:text="${p.customer.name}">Name</td>
+                    <td th:text="${p.type.label}">Type</td>
+                    <td class="text-end"><span th:replace="~{fragments/ui :: money(${p.amount})}"></span></td>
+                    <td><span th:replace="~{fragments/ui :: riskBadge(${p.riskLevel})}"></span></td>
+                    <td class="text-end"><a th:href="@{/payouts/{id}(id=${p.id})}" class="btn btn-sm btn-outline-primary">Review</a></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(queue)}"><td colspan="6" class="text-center text-muted py-4">The queue is empty.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>

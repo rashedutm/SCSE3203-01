@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Payout Progress · SegeraPay</title></head>
+<body>
+<main th:with="p=${payout}, step=${payout.progressStep}, failed=${payout.status.name() == 'REJECTED' or payout.status.name() == 'CANCELLED'}">
+    <div class="page-header">
+        <div>
+            <nav aria-label="breadcrumb"><ol class="breadcrumb small mb-1">
+                <li class="breadcrumb-item"><a th:href="@{/my-payouts}">My payouts</a></li>
+                <li class="breadcrumb-item active" th:text="${p.id}">ID</li>
+            </ol></nav>
+            <h1 th:text="${p.type.label} + ' payout'">Payout</h1>
+        </div>
+    </div>
+    <div class="card card-body mb-3">
+        <ol class="tracker">
+            <li class="done">Submitted</li>
+            <li th:classappend="${failed} ? 'failed' : (${step >= 2} ? 'done')" th:text="${failed} ? ${p.status.label} : 'Under review'">Under review</li>
+            <li th:classappend="${step >= 3} ? 'done'">Credited to eWallet</li>
+        </ol>
+    </div>
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between"><span>Details</span>
+                    <span th:replace="~{fragments/ui :: statusBadge(${p.status})}"></span></div>
+                <div class="card-body">
+                    <dl class="dl-grid">
+                        <dt>Reference</dt><dd class="mono" th:text="${p.id}">ID</dd>
+                        <dt>Policy</dt><dd th:text="${p.customer.policyNo} + ' · ' + ${p.customer.policyName}">Policy</dd>
+                        <dt>Amount</dt><dd class="fw-bold"><span th:replace="~{fragments/ui :: money(${p.amount})}"></span></dd>
+                        <dt>Submitted</dt><dd th:text="${#temporals.format(p.createdAt, 'dd MMM yyyy, HH:mm')}">Date</dd>
+                        <dt>Remarks</dt><dd th:text="${p.remarks ?: '-'}">Remarks</dd>
+                        <th:block th:if="${p.decisionAt != null}">
+                            <dt th:text="${p.status.name() == 'CREDITED'} ? 'Credited on' : 'Decided on'">Decided</dt>
+                            <dd th:text="${#temporals.format(p.decisionAt, 'dd MMM yyyy, HH:mm')}">Date</dd>
+                            <dt>Note</dt><dd th:text="${p.decisionRemarks}">Note</dd>
+                        </th:block>
+                    </dl>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5" th:if="${p.status.name() == 'CREDITED'}">
+            <div class="card card-body">
+                <h2 class="h6">The money is in your eWallet</h2>
+                <p class="small text-muted">What would you like to do with it?</p>
+                <div class="d-grid gap-2">
+                    <a th:href="@{/wallet/withdraw}" class="btn btn-outline-primary"><i class="bi bi-bank me-1"></i>Withdraw to bank</a>
+                    <a th:href="@{/reinvest}" class="btn btn-outline-primary"><i class="bi bi-graph-up-arrow me-1"></i>Reinvest in a policy</a>
+                    <a th:href="@{/donate}" class="btn btn-outline-primary"><i class="bi bi-heart me-1"></i>Donate to charity</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

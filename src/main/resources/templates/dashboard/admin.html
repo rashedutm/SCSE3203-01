@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Dashboard · SegeraPay</title></head>
+<body>
+<main>
+    <div class="page-header">
+        <div>
+            <h1>Administrator Dashboard</h1>
+            <p class="text-muted mb-0">Users, products, risk rules and compliance reports.</p>
+        </div>
+    </div>
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3"><!-- Users (Yousra) --><div class="card stat-card"><div class="d-flex justify-content-between"><div><div class="stat-label">Registered users <span class="demo-tag">DEMO</span></div><div class="stat-value">1,284</div></div><div class="stat-icon icon-blue"><i class="bi bi-people"></i></div></div></div></div>
+        <div class="col-6 col-xl-3"><div class="card stat-card"><div class="d-flex justify-content-between"><div><div class="stat-label">Payouts recorded</div><div class="stat-value" th:text="${totalPayouts}">0</div></div><div class="stat-icon icon-slate"><i class="bi bi-list-ul"></i></div></div></div></div>
+        <div class="col-6 col-xl-3"><div class="card stat-card"><div class="d-flex justify-content-between"><div><div class="stat-label">High-risk payouts</div><div class="stat-value text-danger" th:text="${highRisk}">0</div></div><div class="stat-icon icon-red"><i class="bi bi-shield-exclamation"></i></div></div></div></div>
+        <div class="col-6 col-xl-3"><div class="card stat-card"><div class="d-flex justify-content-between"><div><div class="stat-label">Total credited</div><div class="stat-value fs-4"><span th:replace="~{fragments/ui :: money(${creditedTotal})}"></span></div></div><div class="stat-icon icon-teal"><i class="bi bi-cash-stack"></i></div></div></div></div>
+    </div>
+    <div class="row g-3">
+        <div class="col-lg-5">
+            <div class="card h-100">
+                <div class="card-header">Payouts by status</div>
+                <div class="card-body"><canvas id="statusChart" height="240"></canvas></div>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="card h-100">
+                <div class="card-header">Quick links</div>
+                <div class="list-group list-group-flush">
+                    <a th:href="@{/admin/users}" class="list-group-item list-group-item-action"><i class="bi bi-people me-2"></i>Manage users and roles</a>
+                    <a th:href="@{/payouts/fraud/rules}" class="list-group-item list-group-item-action"><i class="bi bi-sliders me-2"></i>Adjust fraud risk rules</a>
+                    <a th:href="@{/admin/products}" class="list-group-item list-group-item-action"><i class="bi bi-box-seam me-2"></i>Manage reinvestment products</a>
+                    <a th:href="@{/admin/audit-log}" class="list-group-item list-group-item-action"><i class="bi bi-journal-text me-2"></i>Search the audit log</a>
+                    <a th:href="@{/admin/bnm-report}" class="list-group-item list-group-item-action"><i class="bi bi-file-earmark-bar-graph me-2"></i>Generate BNM compliance report</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script th:inline="javascript">
+        const byStatus = /*[[${byStatus}]]*/ {};
+        new Chart(document.getElementById('statusChart'), {
+            type: 'doughnut',
+            data: { labels: Object.keys(byStatus),
+                    datasets: [{ data: Object.values(byStatus),
+                                 backgroundColor: ['#94a3b8', '#f0a500', '#0f766e', '#d92d20', '#334155'], borderWidth: 2 }] },
+            options: { plugins: { legend: { position: 'bottom' } }, cutout: '62%' }
+        });
+    </script>
+</main>
+</body>
+</html>

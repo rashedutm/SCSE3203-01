@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Dashboard · SegeraPay</title></head>
+<body>
+<main>
+    <div class="page-header">
+        <div>
+            <h1>Claims Officer Dashboard</h1>
+            <p class="text-muted mb-0">Record payout entitlements and review customer claims.</p>
+        </div>
+        <a th:href="@{/payouts/new}" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>Create payout</a>
+    </div>
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3"><a th:href="@{/payouts(status='SUBMITTED')}" class="text-decoration-none text-reset">
+            <div class="card stat-card"><div class="d-flex justify-content-between"><div><div class="stat-label">Claims to review</div><div class="stat-value" th:text="${submitted}">0</div></div><div class="stat-icon icon-slate"><i class="bi bi-inbox"></i></div></div></div></a></div>
+        <div class="col-6 col-xl-3"><a th:href="@{/payouts(status='PENDING_APPROVAL')}" class="text-decoration-none text-reset">
+            <div class="card stat-card"><div class="d-flex justify-content-between"><div><div class="stat-label">Awaiting finance</div><div class="stat-value" th:text="${pending}">0</div></div><div class="stat-icon icon-amber"><i class="bi bi-hourglass-split"></i></div></div></div></a></div>
+        <div class="col-6 col-xl-3"><a th:href="@{/payouts(status='CREDITED')}" class="text-decoration-none text-reset">
+            <div class="card stat-card"><div class="d-flex justify-content-between"><div><div class="stat-label">Credited</div><div class="stat-value" th:text="${credited}">0</div></div><div class="stat-icon icon-teal"><i class="bi bi-check2-circle"></i></div></div></div></a></div>
+        <div class="col-6 col-xl-3"><!-- eKYC (Yousra) -->
+            <a th:href="@{/ekyc/reviews}" class="text-decoration-none text-reset">
+            <div class="card stat-card"><div class="d-flex justify-content-between"><div><div class="stat-label">eKYC to review <span class="demo-tag">DEMO</span></div><div class="stat-value">3</div></div><div class="stat-icon icon-blue"><i class="bi bi-person-check"></i></div></div></div></a></div>
+    </div>
+    <div class="card">
+        <div class="card-header d-flex justify-content-between"><span>Recent payouts</span><a th:href="@{/payouts}" class="small">View all</a></div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>Payout</th><th>Customer</th><th>Type</th><th class="text-end">Amount</th><th>Risk</th><th>Status</th></tr></thead>
+                <tbody>
+                <tr th:each="p : ${recent}">
+                    <td><a th:href="@{/payouts/{id}(id=${p.id})}" class="mono" th:text="${p.id}">ID</a></td>
+                    <td th:text="${p.customer.name}">Name</td>
+                    <td th:text="${p.type.label}">Type</td>
+                    <td class="text-end"><span th:replace="~{fragments/ui :: money(${p.amount})}"></span></td>
+                    <td><span th:replace="~{fragments/ui :: riskBadge(${p.riskLevel})}"></span></td>
+                    <td><span th:replace="~{fragments/ui :: statusBadge(${p.status})}"></span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>
