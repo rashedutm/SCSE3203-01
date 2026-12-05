@@ -166,22 +166,30 @@ Package `com.segerapay.user` · templates in `templates/user/`
 Package `com.segerapay.wallet` · templates in `templates/wallet/`
 
 **eWallet & Transactions**
-- [ ] **My Wallet** (`/wallet`, Customer):
+- [x] **My Wallet** (`/wallet`, Customer):
   - a balance card
   - buttons for Withdraw, Reinvest and Donate
   - a transaction history table (date, description, credit or debit, balance) with a type filter
   - credits from payouts should use references like `PO-2026-1001`
 
 **Bank Account & Withdrawal**
-- [ ] **Bank Accounts** (`/wallet/bank-accounts`, Customer) – a list of linked accounts, an "Add bank account" form (bank dropdown, account number, holder name) and Remove.
-- [ ] **Withdraw** (`/wallet/withdraw`, Customer) – choose a linked account and an amount, then a confirm step and a success page. Show an error if the amount is more than the balance.
-- [ ] **Withdrawal Requests** (`/withdrawals`, Finance Officer) – a list of customer withdrawal requests with Process and Reject buttons, plus remarks.
+- [x] **Bank Accounts** (`/wallet/bank-accounts`, Customer) – a list of linked accounts, an "Add bank account" form (bank dropdown, account number, holder name) and Remove.
+- [x] **Withdraw** (`/wallet/withdraw`, Customer) – choose a linked account and an amount, then a confirm step and a success page. Show an error if the amount is more than the balance.
+- [x] **Withdrawal Requests** (`/withdrawals`, Finance Officer) – a list of customer withdrawal requests with Process and Reject buttons, plus remarks.
 
 **Notification Centre**
-- [ ] **Notifications** (`/notifications`, all roles) – a list of messages such as "Payout PO-2026-1001 credited RM 4,850.00", with read and unread states and "Mark all as read".
+- [x] **Notifications** (`/notifications`, all roles) – a list of messages such as "Payout PO-2026-1001 credited RM 4,850.00", with read and unread states and "Mark all as read".
 - [ ] *(Optional)* A bell icon with an unread count in the top bar of `layout/base.html`. Tell the leader before you edit it.
 
-**Also:** replace the **DEMO** wallet numbers on `dashboard/customer.html` and `dashboard/finance.html` with values from your wallet service.
+**Also:** [x] replaced the **DEMO** wallet numbers on `dashboard/customer.html` and `dashboard/finance.html` with values from the wallet service.
+
+**Tanzid implementation and demo actions**
+
+- Added in-memory wallet balances and transaction history with payout references; payout approvals credit the wallet and create a notification.
+- Customers can link/remove bank accounts, review and submit a withdrawal, and see the request status. Requested funds are reserved from the available balance; rejected requests return the funds to the wallet.
+- Finance Officers can process or reject pending withdrawals with remarks. All roles can view notifications and mark one or all as read.
+- Demo flow: sign in as `customer@segerapay.test`, open **My Wallet**, add/remove a bank account, submit a withdrawal and review its status; then sign in as `finance@segerapay.test` to process or reject a request and review notifications.
+- Verification: `.\mvnw.cmd clean test` — all 3 tests passed.
 
 ### Arnob – Policy & Reinvestment
 
