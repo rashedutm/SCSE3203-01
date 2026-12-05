@@ -3,7 +3,6 @@ package com.segerapay.payout;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
-import com.segerapay.wallet.WalletService;
 
 import java.math.BigDecimal;
 
@@ -18,14 +17,7 @@ public class WalletLedgerStub {
 
     private static final Logger log = LoggerFactory.getLogger(WalletLedgerStub.class);
 
-    private final WalletService walletService;
-
-    public WalletLedgerStub(WalletService walletService) {
-        this.walletService = walletService;
-    }
-
     public void credit(String customerEmail, BigDecimal amount, String reference) {
-        walletService.credit(customerEmail, amount, reference);
         log.info("[DEMO] Credited RM {} to wallet of {} (ref {})", amount, customerEmail, reference);
     }
 }
