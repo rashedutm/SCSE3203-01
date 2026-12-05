@@ -14,12 +14,13 @@
 
     <div class="row g-3 mb-4">
         <div class="col-md-6 col-xl-4">
+            <!-- eWallet (Tanzid): replace with the real balance in Phase 2 -->
             <div class="card stat-card" style="background:linear-gradient(135deg,#0f766e,#0f4f63);color:#fff;border:0">
                 <div class="d-flex justify-content-between">
-                    <span class="stat-label" style="color:#cde8e4">eWallet balance</span>
+                    <span class="stat-label" style="color:#cde8e4">eWallet balance <span class="demo-tag">DEMO</span></span>
                     <i class="bi bi-wallet2 fs-4"></i>
                 </div>
-                <div class="stat-value"><span th:replace="~{fragments/ui :: money(${walletBalance})}"></span></div>
+                <div class="stat-value">RM 4,970.00</div>
                 <div class="d-flex gap-2 mt-3">
                     <a th:href="@{/wallet/withdraw}" class="btn btn-sm btn-light">Withdraw</a>
                     <a th:href="@{/reinvest}" class="btn btn-sm btn-outline-light">Reinvest</a>
@@ -80,7 +81,7 @@
             <div class="card h-100">
                 <div class="card-header"><i class="bi bi-lightbulb me-1 text-warning"></i>Smart advice <span class="demo-tag">DEMO</span></div>
                 <div class="card-body">
-                    <p class="mb-2">You have <strong><span th:replace="~{fragments/ui :: money(${walletBalance})}"></span></strong> sitting in your wallet.</p>
+                    <p class="mb-2">You have <strong>RM 4,970.00</strong> sitting idle in your wallet.</p>
                     <p class="text-muted small">Moving RM 3,000 into a savings plan could earn an estimated RM 105 a year.</p>
                     <a th:href="@{/advisor}" class="btn btn-outline-primary btn-sm">See recommendation</a>
                 </div>
