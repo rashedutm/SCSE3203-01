@@ -42,8 +42,8 @@ Your exact page list is in **section 6**.
 
 ## 3. One-time setup
 
-1. **Install Java 21.** Download *Temurin 21* from https://adoptium.net and tick "Set JAVA_HOME" during install.
-   Check it in a new terminal: `java -version` should show `21`.
+1. **Install Java 25 (LTS).** Download *Temurin 25* from https://adoptium.net and tick "Set JAVA_HOME" during install.
+   Check it in a new terminal: `java -version` should show `25`.
 2. **Install Git.** Get it from https://git-scm.com.
 3. **Install VS Code** and these two extensions:
    - *Extension Pack for Java* (Microsoft)
@@ -92,7 +92,7 @@ All accounts use the password **`demo123`**. You can also click an account on th
 | Problem | Fix |
 |---|---|
 | `Port 8080 was already in use` | Another copy is still running. Close the other terminal, or restart the PC. |
-| `java is not recognized` / wrong version | Reinstall Temurin 21 with "Set JAVA_HOME" ticked, then open a **new** terminal. |
+| `java is not recognized` / wrong version | Reinstall Temurin 25 with "Set JAVA_HOME" ticked, then open a **new** terminal. |
 | `Ambiguous mapping` on start | You added a page but did not remove its URL from `PlaceholderController.java` (section 7, step 2). |
 | Page looks unstyled | Bootstrap, the icons and Chart.js load from the internet. Check your connection. |
 | Error page after your change | Read the **first** red error in the terminal. It names the template file and line number. |

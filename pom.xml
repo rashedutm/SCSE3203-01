@@ -15,7 +15,7 @@
 	<name>segerapay</name>
 	<description>SegeraPay - Etiqa Digital Payout eWallet (SCSE3203 Special Topics Project)</description>
 	<properties>
-		<java.version>21</java.version>
+		<java.version>25</java.version>
 	</properties>
 	<dependencies>
 		<dependency>
