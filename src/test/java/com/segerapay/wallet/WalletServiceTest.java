@@ -22,6 +22,19 @@ class WalletServiceTest {
     }
 
     @Test
+    void totalWalletCreditsSumsCreditsAcrossWalletTransactions() {
+        WalletService service = new WalletService(new NotificationService());
+
+        assertEquals(new BigDecimal("25645.00"), service.getTotalWalletCredits());
+
+        service.createWithdrawal(CUSTOMER, "Nur Aisyah Ahmad", "BA-1", new BigDecimal("25.00"));
+        assertEquals(new BigDecimal("25645.00"), service.getTotalWalletCredits());
+
+        service.credit("weijie.lim@example.test", new BigDecimal("10.50"), "PO-2026-2002");
+        assertEquals(new BigDecimal("25655.50"), service.getTotalWalletCredits());
+    }
+
+    @Test
     void withdrawalCannotExceedBalanceAndRejectedRequestReturnsReservedFunds() {
         WalletService service = new WalletService(new NotificationService());
 

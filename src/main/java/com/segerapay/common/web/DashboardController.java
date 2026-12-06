@@ -48,7 +48,7 @@ public class DashboardController {
         model.addAttribute("pending", payoutService.count(PayoutStatus.PENDING_APPROVAL));
         model.addAttribute("pendingTotal", payoutService.totalAmount(PayoutStatus.PENDING_APPROVAL));
         model.addAttribute("highRisk", payoutService.approvalQueue().stream().filter(p -> p.getRiskLevel() == RiskLevel.HIGH).count());
-        model.addAttribute("creditedTotal", payoutService.totalAmount(PayoutStatus.CREDITED));
+        model.addAttribute("creditedTotal", walletService.getTotalWalletCredits());
         model.addAttribute("queue", payoutService.approvalQueue().stream().limit(5).toList());
         model.addAttribute("pendingWithdrawals", walletService.countPendingWithdrawals());
         return "dashboard/finance";

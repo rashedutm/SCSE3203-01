@@ -41,6 +41,14 @@ public class WalletService {
                 .toList();
     }
 
+    public synchronized BigDecimal getTotalWalletCredits() {
+        return transactions.values().stream()
+                .flatMap(List::stream)
+                .filter(transaction -> transaction.type() == TransactionType.CREDIT)
+                .map(WalletTransaction::amount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
     public synchronized void credit(String email, BigDecimal amount, String reference) {
         if (amount.signum() <= 0) throw new IllegalArgumentException("Credit amount must be positive.");
         String userKey = key(email);
