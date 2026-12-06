@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Confirm Withdrawal · SegeraPay</title></head>
+<body>
+<main>
+    <div class="page-header">
+        <div>
+            <h1>Confirm withdrawal</h1>
+            <p class="text-muted mb-0">Check the details before submitting your request.</p>
+        </div>
+    </div>
+    <div class="card" style="max-width:680px">
+        <div class="card-header">Withdrawal details</div>
+        <div class="card-body p-4">
+            <dl class="dl-grid mb-4">
+                <dt>Bank</dt><dd th:text="${account.bankName}">Maybank</dd>
+                <dt>Account</dt><dd th:text="${account.maskedAccountNumber}">****9012</dd>
+                <dt>Account holder</dt><dd th:text="${account.holderName}">Customer</dd>
+                <dt>Amount</dt><dd class="fw-bold fs-5"><span th:replace="~{fragments/ui :: money(${amount})}"></span></dd>
+            </dl>
+            <div class="alert alert-info"><i class="bi bi-info-circle me-1"></i>The amount will be reserved from your wallet while Finance reviews this request.</div>
+            <div class="d-flex gap-2">
+                <form th:action="@{/wallet/withdraw/submit}" method="post">
+                    <input type="hidden" name="accountId" th:value="${account.id}">
+                    <input type="hidden" name="amount" th:value="${amount}">
+                    <button class="btn btn-primary" type="submit">Submit withdrawal request</button>
+                </form>
+                <a th:href="@{/wallet/withdraw}" class="btn btn-outline-secondary">Go back</a>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>
