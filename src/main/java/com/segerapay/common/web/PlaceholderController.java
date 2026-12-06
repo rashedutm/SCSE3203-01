@@ -21,8 +21,6 @@ public class PlaceholderController {
             // Yousra - User, Security & Compliance
             "/profile", "/ekyc", "/ekyc/reviews", "/reconciliation",
             "/admin/users", "/admin/audit-log", "/admin/bnm-report",
-            // Tanzid - eWallet
-            "/wallet/bank-accounts", "/notifications", "/withdrawals",
             // Arnob - Policy & Reinvestment
             "/policies", "/reinvest", "/donate", "/advisor", "/admin/products", "/admin/charities"
     })
