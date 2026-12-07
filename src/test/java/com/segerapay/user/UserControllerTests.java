@@ -7,14 +7,17 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
@@ -31,6 +34,9 @@ class UserControllerTests {
 
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private EkycService ekycService;
 
     @Test
     void customerCanRegisterAndLogIn() throws Exception {
@@ -57,10 +63,50 @@ class UserControllerTests {
                         .param("email", email)
                         .param("password", "customer-pass-1"))
                 .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/otp"));
+
+        SessionUser pendingUser = (SessionUser) session.getAttribute("pendingUser");
+        assertEquals(email, pendingUser.email());
+        assertNull(session.getAttribute(SessionUser.SESSION_KEY));
+
+        mockMvc.perform(get("/otp").session(session))
+                .andExpect(status().isOk())
+                .andExpect(view().name("user/otp"));
+
+        mockMvc.perform(post("/otp").session(session).param("code", "12"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("user/otp"));
+        assertNull(session.getAttribute(SessionUser.SESSION_KEY));
+
+        mockMvc.perform(post("/otp").session(session).param("code", "123456"))
+                .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl(Role.CUSTOMER.getHomeUrl()));
 
         SessionUser loggedIn = (SessionUser) session.getAttribute(SessionUser.SESSION_KEY);
         assertEquals(email, loggedIn.email());
+        assertNull(session.getAttribute("pendingUser"));
+    }
+
+    @Test
+    void otpRequiresPendingUserAndResendSupportsGetAndPost() throws Exception {
+        mockMvc.perform(get("/otp"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login"));
+
+        mockMvc.perform(get("/otp/resend"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/otp"))
+                .andExpect(flash().attribute("success",
+                        "A new 6-digit verification code has been sent to your email."));
+
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute("pendingUser",
+                new SessionUser("U900", "Pending User", uniqueEmail("pending"), Role.CUSTOMER));
+        mockMvc.perform(post("/otp/resend").session(session))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/otp"))
+                .andExpect(flash().attribute("success",
+                        "A new 6-digit verification code has been sent to your email."));
     }
 
     @Test
@@ -147,10 +193,75 @@ class UserControllerTests {
                 .andExpect(status().isForbidden());
     }
 
+    @Test
+    void customerCanSubmitEkycAndClaimsOfficerCanReviewIt() throws Exception {
+        String customerEmail = uniqueEmail("ekyc-customer");
+        MockHttpSession customerSession = sessionFor(
+                new SessionUser("U901", "eKYC Customer", customerEmail, Role.CUSTOMER));
+
+        mockMvc.perform(get("/ekyc").session(customerSession))
+                .andExpect(status().isOk())
+                .andExpect(view().name("user/ekyc"));
+
+        MockMultipartFile document = new MockMultipartFile(
+                "document", "identity-card.png", "image/png", new byte[]{1, 2, 3});
+        mockMvc.perform(multipart("/ekyc")
+                        .file(document)
+                        .session(customerSession)
+                        .param("fullName", "eKYC Customer")
+                        .param("icNumber", "990512-01-5432")
+                        .param("address", "10 Jalan Example, Kuala Lumpur"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/ekyc"))
+                .andExpect(flash().attributeExists("success"));
+
+        EkycSubmission submission = ekycService.getByCustomerEmail(customerEmail).orElseThrow();
+        assertEquals("Pending", submission.status());
+        assertEquals("identity-card.png", submission.documentName());
+
+        MockHttpSession claimsSession = sessionFor(
+                new SessionUser("U002", "Farid Hakim", "claims@segerapay.test", Role.CLAIMS_OFFICER));
+        mockMvc.perform(get("/ekyc/reviews").session(claimsSession))
+                .andExpect(status().isOk())
+                .andExpect(view().name("user/ekyc-reviews"));
+        mockMvc.perform(post("/ekyc/reviews/EKYC001")
+                        .session(claimsSession)
+                        .param("decision", "approve"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/ekyc/reviews/EKYC001"))
+                .andExpect(flash().attributeExists("error"));
+        assertEquals("Not submitted", ekycService.getById("EKYC001").orElseThrow().status());
+
+        mockMvc.perform(get("/ekyc/reviews/{id}", submission.id()).session(claimsSession))
+                .andExpect(status().isOk())
+                .andExpect(view().name("user/ekyc-review-detail"));
+
+        mockMvc.perform(post("/ekyc/reviews/{id}", submission.id())
+                        .session(claimsSession)
+                        .param("decision", "approve")
+                        .param("remarks", "Identity verified."))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/ekyc/reviews"));
+        EkycSubmission reviewed = ekycService.getById(submission.id()).orElseThrow();
+        assertEquals("Verified", reviewed.status());
+        assertEquals("Identity verified.", reviewed.remarks());
+
+        mockMvc.perform(post("/ekyc/reviews/{id}", submission.id())
+                        .session(claimsSession)
+                        .param("decision", "reject")
+                        .param("remarks", "Please upload a clearer image."))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/ekyc/reviews"));
+        assertEquals("Rejected", ekycService.getById(submission.id()).orElseThrow().status());
+    }
+
     private MockHttpSession sessionFor(UserAccount account) {
+        return sessionFor(new SessionUser(account.id(), account.name(), account.email(), account.role()));
+    }
+
+    private MockHttpSession sessionFor(SessionUser user) {
         MockHttpSession session = new MockHttpSession();
-        session.setAttribute(SessionUser.SESSION_KEY,
-                new SessionUser(account.id(), account.name(), account.email(), account.role()));
+        session.setAttribute(SessionUser.SESSION_KEY, user);
         return session;
     }
 

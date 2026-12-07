@@ -31,9 +31,10 @@ public class AuthController {
                         HttpSession session, Model model) {
         return demoUsers.authenticate(email, password)
                 .map(user -> {
-                    session.setAttribute(SessionUser.SESSION_KEY, user);
+                    session.removeAttribute(SessionUser.SESSION_KEY);
+                    session.setAttribute("pendingUser", user);
                     // Phase 2: go to the OTP page first (Security & eKYC module).
-                    return "redirect:" + user.role().getHomeUrl();
+                    return "redirect:/otp";
                 })
                 .orElseGet(() -> {
                     model.addAttribute("error", "Wrong email or password.");
