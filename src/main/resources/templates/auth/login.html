@@ -39,6 +39,7 @@
             <p class="text-muted mb-4">Log in to your SegeraPay account.</p>
 
             <div th:if="${param.logout}" class="alert alert-info py-2">You have been logged out.</div>
+            <div th:if="${success}" class="alert alert-success py-2" th:text="${success}"></div>
             <div th:if="${error}" class="alert alert-danger py-2" th:text="${error}">Error</div>
 
             <form th:action="@{/login}" method="post" novalidate>
@@ -67,6 +68,10 @@
                     </button>
                 </div>
             </div>
+            <p class="small text-center mt-4 mb-0">
+                New to SegeraPay?
+                <a th:href="@{/register}">Create an account</a>
+            </p>
         </div>
     </section>
 </div>

@@ -1,13 +1,13 @@
 package com.segerapay.common.auth;
 
+import com.segerapay.user.UserService;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Optional;
 
 /**
- * PHASE 1 ONLY: hard-coded demo accounts, one per role.
- * Phase 2 replaces this with the User table + BCrypt (User Management module).
+ * Demo account list for the login page; credentials are checked by UserService.
  */
 @Component
 public class DemoUsers {
@@ -22,11 +22,15 @@ public class DemoUsers {
             new SessionUser("U004", "Ravi Kumar", "admin@segerapay.test", Role.ADMIN)
     );
 
+    private final UserService userService;
+
+    public DemoUsers(UserService userService) {
+        this.userService = userService;
+    }
+
     public Optional<SessionUser> authenticate(String email, String password) {
-        if (email == null || !DEMO_PASSWORD.equals(password)) {
-            return Optional.empty();
-        }
-        return users.stream().filter(u -> u.email().equalsIgnoreCase(email.trim())).findFirst();
+        return userService.authenticate(email, password)
+                .map(user -> new SessionUser(user.id(), user.name(), user.email(), user.role()));
     }
 
     public List<SessionUser> all() {

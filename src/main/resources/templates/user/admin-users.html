@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>User Management · SegeraPay</title></head>
+<body>
+<main>
+    <div class="page-header">
+        <div>
+            <h1>User Management</h1>
+            <p class="text-muted mb-0">Search accounts, manage roles, and control access.</p>
+        </div>
+    </div>
+
+    <section class="card card-body mb-4">
+        <h2 class="h5 mb-3">Search users</h2>
+        <form th:action="@{/admin/users}" method="get" class="row g-3 align-items-end">
+            <div class="col-md-6">
+                <label for="q" class="form-label">Keyword</label>
+                <input type="search" id="q" name="q" class="form-control" th:value="${q}" placeholder="Name, email, or phone">
+            </div>
+            <div class="col-md-4">
+                <label for="role" class="form-label">Role</label>
+                <select id="role" name="role" class="form-select">
+                    <option value="" th:selected="${selectedRole == null}">All roles</option>
+                    <option th:each="option : ${roles}" th:value="${option}"
+                            th:selected="${option == selectedRole}" th:text="${option.label}">Role</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-outline-primary">Filter</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="card card-body mb-4">
+        <h2 class="h5 mb-1">Create Staff Account</h2>
+        <p class="small text-muted">Initial password: <code th:text="${defaultPassword}">demo123</code></p>
+        <form th:action="@{/admin/users/create}" th:object="${staffForm}" method="post" class="row g-3">
+            <div class="col-12" th:if="${#fields.hasGlobalErrors()}">
+                <div class="alert alert-danger mb-0">
+                    <div th:each="error : ${#fields.globalErrors()}" th:text="${error}"></div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <label for="staffName" class="form-label">Name</label>
+                <input type="text" id="staffName" class="form-control" th:field="*{name}" required>
+                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+            </div>
+            <div class="col-md-3">
+                <label for="staffEmail" class="form-label">Email</label>
+                <input type="email" id="staffEmail" class="form-control" th:field="*{email}" required>
+                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+            </div>
+            <div class="col-md-3">
+                <label for="staffPhone" class="form-label">Phone</label>
+                <input type="tel" id="staffPhone" class="form-control" th:field="*{phone}" required>
+                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+            </div>
+            <div class="col-md-2">
+                <label for="staffRole" class="form-label">Role</label>
+                <select id="staffRole" class="form-select" th:field="*{role}" required>
+                    <option value="">Choose role</option>
+                    <option th:each="option : ${staffRoles}" th:value="${option}" th:text="${option.label}">Role</option>
+                </select>
+                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('role')}" th:errors="*{role}"></div>
+            </div>
+            <div class="col-md-1 d-grid align-self-end">
+                <button type="submit" class="btn btn-primary">Add</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="card">
+        <div class="card-header bg-white"><h2 class="h5 mb-0">Users</h2></div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="user : ${users}">
+                    <td th:text="${user.name}">Name</td>
+                    <td th:text="${user.email}">email</td>
+                    <td th:text="${user.phone}">Phone</td>
+                    <td>
+                        <form th:action="@{/admin/users/{id}/role(id=${user.id})}" method="post" class="d-flex gap-2">
+                            <select name="role" class="form-select form-select-sm" aria-label="User role">
+                                <option th:each="option : ${roles}" th:value="${option}"
+                                        th:selected="${option == user.role}" th:text="${option.label}">Role</option>
+                            </select>
+                            <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>
+                        </form>
+                    </td>
+                    <td>
+                        <span class="badge" th:classappend="${user.active} ? 'text-bg-success' : 'text-bg-secondary'"
+                              th:text="${user.active} ? 'Active' : 'Inactive'">Active</span>
+                    </td>
+                    <td>
+                        <form th:action="@{/admin/users/{id}/toggle-status(id=${user.id})}" method="post">
+                            <button type="submit" class="btn btn-sm"
+                                    th:classappend="${user.active} ? 'btn-outline-danger' : 'btn-outline-success'"
+                                    th:text="${user.active} ? 'Deactivate' : 'Activate'">Toggle status</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(users)}">
+                    <td colspan="6" class="text-center text-muted py-4">No users match this filter.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

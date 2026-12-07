@@ -19,8 +19,8 @@ public class PlaceholderController {
 
     @GetMapping({
             // Yousra - User, Security & Compliance
-            "/profile", "/ekyc", "/ekyc/reviews", "/reconciliation",
-            "/admin/users", "/admin/audit-log", "/admin/bnm-report",
+            "/ekyc", "/ekyc/reviews", "/reconciliation",
+            "/admin/audit-log", "/admin/bnm-report",
             // Tanzid - eWallet
             "/wallet", "/wallet/withdraw", "/wallet/bank-accounts", "/notifications", "/withdrawals",
             // Arnob - Policy & Reinvestment
