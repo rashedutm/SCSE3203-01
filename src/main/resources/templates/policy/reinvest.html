@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Reinvest · SegeraPay</title></head>
+<body>
+<main>
+    <div class="page-header">
+        <div>
+            <h1>Policy reinvestment</h1>
+            <p class="text-muted mb-0">Pay an existing premium or purchase a new investment policy with your eWallet.</p>
+        </div>
+        <a th:href="@{/advisor}" class="btn btn-outline-primary"><i class="bi bi-lightbulb me-1"></i>Smart advisor</a>
+    </div>
+
+    <div class="card card-body mb-3 bg-white">
+        <div class="small text-muted">Available eWallet balance</div>
+        <div class="fs-3 fw-bold"><span th:replace="~{fragments/ui :: money(${balance})}"></span></div>
+    </div>
+
+    <form class="card card-body" method="post" novalidate th:action="@{/reinvest/confirm}" th:object="${form}">
+        <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+            <div th:each="error : ${#fields.globalErrors()}" th:text="${error}">Error</div>
+        </div>
+        <fieldset class="mb-4">
+            <legend class="form-label">What would you like to do?</legend>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="card card-body h-100" for="newPolicy">
+                        <span class="d-flex gap-2"><input class="form-check-input" type="radio" id="newPolicy" name="type" value="NEW_POLICY" th:checked="${form.type == null or form.type.name() == 'NEW_POLICY'}">
+                            <span><span class="fw-semibold d-block">Purchase a new policy</span><span class="small text-muted">Choose an active reinvestment product.</span></span></span>
+                    </label>
+                </div>
+                <div class="col-md-6">
+                    <label class="card card-body h-100" for="premiumPayment">
+                        <span class="d-flex gap-2"><input class="form-check-input" type="radio" id="premiumPayment" name="type" value="PREMIUM_PAYMENT" th:checked="${form.type != null and form.type.name() == 'PREMIUM_PAYMENT'}">
+                            <span><span class="fw-semibold d-block">Pay an existing premium</span><span class="small text-muted">Use your wallet for an active protection policy.</span></span></span>
+                    </label>
+                </div>
+            </div>
+        </fieldset>
+
+        <div class="mb-3" id="newPolicyFields">
+            <label class="form-label" for="productId">Reinvestment product</label>
+            <select class="form-select" id="productId" th:field="*{productId}">
+                <option value="">Choose a product…</option>
+                <option th:each="p : ${products}" th:value="${p.id}"
+                        th:text="${p.name} + ' · ' + ${p.expectedReturn} + '% expected p.a. · min. RM ' + ${p.minimumAmount}"></option>
+            </select>
+        </div>
+        <div class="mb-3" id="premiumFields">
+            <label class="form-label" for="policyId">Existing policy</label>
+            <select class="form-select" id="policyId" th:field="*{policyId}">
+                <option value="">Choose a policy…</option>
+                <option th:each="p : ${premiumPolicies}" th:value="${p.id}"
+                        th:text="${p.productName} + ' · ' + ${p.id} + ' · annual premium RM ' + ${p.annualContribution}"></option>
+            </select>
+        </div>
+        <div class="mb-4">
+            <label class="form-label" for="amount">Amount from eWallet</label>
+            <div class="input-group has-validation">
+                <span class="input-group-text">RM</span>
+                <input type="number" step="0.01" min="1" class="form-control" id="amount" th:field="*{amount}" th:errorclass="is-invalid" placeholder="0.00">
+                <div class="invalid-feedback" th:errors="*{amount}"></div>
+            </div>
+        </div>
+        <div class="d-flex justify-content-end">
+            <button class="btn btn-primary" type="submit">Review reinvestment<i class="bi bi-arrow-right ms-1"></i></button>
+        </div>
+    </form>
+</main>
+<script>
+    function updateReinvestmentType() {
+        const newPolicy = document.getElementById('newPolicy').checked;
+        document.getElementById('newPolicyFields').style.display = newPolicy ? 'block' : 'none';
+        document.getElementById('premiumFields').style.display = newPolicy ? 'none' : 'block';
+    }
+    document.getElementById('newPolicy').addEventListener('change', updateReinvestmentType);
+    document.getElementById('premiumPayment').addEventListener('change', updateReinvestmentType);
+    updateReinvestmentType();
+</script>
+</body>
+</html>

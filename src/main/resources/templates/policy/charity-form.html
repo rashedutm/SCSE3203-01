@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Charity Form · SegeraPay</title></head>
+<body>
+<main>
+    <div class="page-header">
+        <div>
+            <nav aria-label="breadcrumb"><ol class="breadcrumb small mb-1">
+                <li class="breadcrumb-item"><a th:href="@{/admin/charities}">Approved charities</a></li>
+                <li class="breadcrumb-item active" th:text="${editId != null} ? ${editId} : 'New'">New</li>
+            </ol></nav>
+            <h1 th:text="${editId != null} ? 'Edit charity ' + ${editId} : 'Add approved charity'">Charity form</h1>
+            <p class="text-muted mb-0">Maintain the verified organisations available for customer donations.</p>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <form class="card card-body" method="post" novalidate th:object="${form}"
+                  th:action="${editId != null} ? @{/admin/charities/{id}/edit(id=${editId})} : @{/admin/charities/new}">
+                <div class="mb-3">
+                    <label class="form-label" for="name">Charity name</label>
+                    <input class="form-control" id="name" th:field="*{name}" th:errorclass="is-invalid" placeholder="Registered organisation name">
+                    <div class="invalid-feedback" th:errors="*{name}"></div>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label" for="registrationNumber">Registration number</label>
+                        <input class="form-control" id="registrationNumber" th:field="*{registrationNumber}" th:errorclass="is-invalid" placeholder="e.g. ROS-2026-001122">
+                        <div class="invalid-feedback" th:errors="*{registrationNumber}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="category">Category</label>
+                        <input class="form-control" id="category" th:field="*{category}" th:errorclass="is-invalid" placeholder="e.g. Education" list="charityCategories">
+                        <datalist id="charityCategories">
+                            <option value="Education"></option><option value="Healthcare"></option>
+                            <option value="Environment"></option><option value="Community Welfare"></option>
+                            <option value="Disaster Relief"></option>
+                        </datalist>
+                        <div class="invalid-feedback" th:errors="*{category}"></div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="location">Location</label>
+                    <input class="form-control" id="location" th:field="*{location}" th:errorclass="is-invalid" placeholder="City or state">
+                    <div class="invalid-feedback" th:errors="*{location}"></div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" for="description">Purpose and activities</label>
+                    <textarea class="form-control" id="description" rows="4" th:field="*{description}" th:errorclass="is-invalid"
+                              placeholder="Summarise the community or environmental benefit"></textarea>
+                    <div class="invalid-feedback" th:errors="*{description}"></div>
+                </div>
+                <div class="d-flex gap-2 justify-content-end">
+                    <a th:href="@{/admin/charities}" class="btn btn-light">Cancel</a>
+                    <button class="btn btn-primary" type="submit" th:text="${editId != null} ? 'Save changes' : 'Approve and add charity'">Save</button>
+                </div>
+            </form>
+        </div>
+        <div class="col-lg-4">
+            <div class="card card-body small">
+                <h2 class="h6"><i class="bi bi-patch-check me-1"></i>Approval checklist</h2>
+                <ul class="ps-3 mb-0 text-muted">
+                    <li class="mb-2">Confirm the organisation's registration details.</li>
+                    <li class="mb-2">Record its charitable category and operating location.</li>
+                    <li>New entries become approved immediately; deactivation retains the audit record.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

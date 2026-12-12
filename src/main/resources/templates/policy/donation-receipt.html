@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Donation Receipt · SegeraPay</title></head>
+<body>
+<main>
+    <div class="page-header no-print">
+        <div><h1>Donation complete</h1><p class="text-muted mb-0">Thank you for supporting an approved charity.</p></div>
+        <button type="button" class="btn btn-outline-primary" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print receipt</button>
+    </div>
+
+    <div class="card receipt-card mx-auto" style="max-width:760px">
+        <div class="card-body p-4 p-md-5">
+            <div class="d-flex justify-content-between align-items-start border-bottom pb-4 mb-4">
+                <div>
+                    <div class="brand-name text-dark">Segera<span>Pay</span></div>
+                    <div class="text-muted small">Official donation receipt</div>
+                </div>
+                <span class="badge text-bg-success">Completed</span>
+            </div>
+            <div class="text-center py-3">
+                <div class="small text-muted">Donation amount</div>
+                <div class="display-5 fw-bold"><span th:replace="~{fragments/ui :: money(${donation.amount})}"></span></div>
+                <div class="fs-5 mt-2" th:text="${donation.charityName}">Charity</div>
+            </div>
+            <dl class="dl-grid mt-4">
+                <dt>Receipt number</dt><dd class="mono" th:text="${donation.receiptNumber}">Receipt</dd>
+                <dt>Donation date</dt><dd th:text="${#temporals.format(donation.donatedAt, 'dd MMM yyyy, HH:mm')}">Date</dd>
+                <dt>Donor</dt><dd th:text="${donation.donorName}">Donor</dd>
+                <dt>Donor email</dt><dd th:text="${donation.donorEmail}">Email</dd>
+                <dt>Charity</dt><dd th:text="${donation.charityName}">Charity</dd>
+                <dt>Registration no.</dt><dd class="mono" th:text="${donation.charityRegistrationNumber}">Registration</dd>
+                <dt>Payment method</dt><dd>SegeraPay eWallet</dd>
+                <dt>Remaining balance</dt><dd><span th:replace="~{fragments/ui :: money(${donation.balanceAfter})}"></span></dd>
+            </dl>
+            <div class="border-top mt-4 pt-3 small text-muted">Keep this receipt as your SegeraPay donation record.</div>
+        </div>
+    </div>
+    <div class="d-flex justify-content-center gap-2 mt-3 no-print">
+        <a th:href="@{/donate}" class="btn btn-primary">Make another donation</a>
+        <a th:href="@{/customer/dashboard}" class="btn btn-light">Back to dashboard</a>
+    </div>
+</main>
+<style>
+    @media print {
+        .sidebar, .topbar, .app-footer, .no-print { display: none !important; }
+        .content { padding: 0; max-width: none; }
+        body { background: #fff; }
+        .receipt-card { box-shadow: none; }
+    }
+</style>
+</body>
+</html>

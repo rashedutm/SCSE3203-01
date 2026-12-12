@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Reinvestment Complete · SegeraPay</title></head>
+<body>
+<main>
+    <div class="card card-body text-center py-5 mb-3">
+        <i class="bi bi-check-circle-fill text-success display-3 mb-3"></i>
+        <h1 class="h3" th:text="${reinvestment.type.name() == 'PREMIUM_PAYMENT'} ? 'Premium payment complete' : 'Policy purchase complete'">Completed</h1>
+        <p class="text-muted">Reference <span class="mono" th:text="${reinvestment.id}">Reference</span></p>
+        <div class="display-6 fw-bold"><span th:replace="~{fragments/ui :: money(${reinvestment.amount})}"></span></div>
+        <p class="text-muted mb-0" th:text="${reinvestment.targetName}">Policy</p>
+    </div>
+    <div class="card card-body">
+        <dl class="dl-grid">
+            <dt>Status</dt><dd><span class="badge text-bg-success">Completed</span></dd>
+            <dt>Completed on</dt><dd th:text="${#temporals.format(reinvestment.createdAt, 'dd MMM yyyy, HH:mm')}">Date</dd>
+            <dt>Paid from</dt><dd>SegeraPay eWallet</dd>
+            <dt>Remaining balance</dt><dd><span th:replace="~{fragments/ui :: money(${reinvestment.balanceAfter})}"></span></dd>
+        </dl>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3">
+        <a th:href="@{/policies/{id}(id=${reinvestment.targetId})}" class="btn btn-primary">View policy</a>
+        <a th:href="@{/customer/dashboard}" class="btn btn-light">Back to dashboard</a>
+    </div>
+</main>
+</body>
+</html>

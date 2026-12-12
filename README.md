@@ -188,22 +188,22 @@ Package `com.segerapay.wallet` · templates in `templates/wallet/`
 Package `com.segerapay.policy` · templates in `templates/policy/`
 
 **Policy & Product Management**
-- [ ] **My Policies** (`/policies`, Customer) – policy cards (policy no., product, coverage, status). Clicking one opens a detail page (`/policies/{id}`).
-- [ ] **Products** (`/admin/products`, Admin) – a list of reinvestment products (name, type, expected return, minimum amount) with Add, Edit and Deactivate.
-- [ ] **Charities** (`/admin/charities`, Admin) – a list with Add, Edit and Deactivate.
+- [x] **My Policies** (`/policies`, Customer) – policy cards (policy no., product, coverage, status). Clicking one opens a detail page (`/policies/{id}`).
+- [x] **Products** (`/admin/products`, Admin) – a list of reinvestment products (name, type, expected return, minimum amount) with Add, Edit and Deactivate.
+- [x] **Charities** (`/admin/charities`, Admin) – a list with Add, Edit and Deactivate.
 
 **Reinvestment & Donation**
-- [ ] **Reinvest** (`/reinvest`, Customer) – choose a product and enter an amount from the wallet balance, then a confirm step and a success page.
-- [ ] **Donate** (`/donate`, Customer) – choose a charity and an amount, then a confirm step and a "thank you" page.
+- [x] **Reinvest** (`/reinvest`, Customer) – pay an existing policy premium or purchase a new investment policy from an active product, then confirm and receive a success record.
+- [x] **Donate** (`/donate`, Customer) – choose an approved charity and an amount, then confirm and receive a printable donation receipt.
 
 **Smart Reinvestment Advisor**
-- [ ] **Smart Advisor** (`/advisor`, Customer):
+- [x] **Smart Advisor** (`/advisor`, Customer):
   - a recommendation based on the idle balance, for example "Move RM 3,000 into X"
   - the reason for the recommendation
   - a Chart.js chart comparing projected growth
   - a "Reinvest now" button that goes to `/reinvest`
 
-**Also:** replace the **DEMO** numbers on `dashboard/customer.html` (Active policies, Smart advice card). `/policies/{id}` is already Customer-only, because `AccessRules` covers everything under `/policies`.
+**Also:** [x] replaced the **DEMO** Active policies number, eWallet balance and Smart advice card on `dashboard/customer.html` with service data. `/policies/{id}` is already Customer-only, because `AccessRules` covers everything under `/policies`.
 
 ### Rashedur (leader)
 - [x] Project skeleton, shared layout, login, role sidebar, dashboards

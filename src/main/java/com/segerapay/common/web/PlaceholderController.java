@@ -23,8 +23,6 @@ public class PlaceholderController {
             "/admin/users", "/admin/audit-log", "/admin/bnm-report",
             // Tanzid - eWallet
             "/wallet", "/wallet/withdraw", "/wallet/bank-accounts", "/notifications", "/withdrawals",
-            // Arnob - Policy & Reinvestment
-            "/policies", "/reinvest", "/donate", "/advisor", "/admin/products", "/admin/charities"
     })
     public String comingSoon(HttpServletRequest request, Model model) {
         String path = request.getRequestURI().substring(request.getContextPath().length());

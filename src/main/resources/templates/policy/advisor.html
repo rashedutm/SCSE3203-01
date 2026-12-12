@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Smart Advisor · SegeraPay</title></head>
+<body>
+<main th:with="r=${recommendation}">
+    <div class="page-header">
+        <div>
+            <h1>Smart reinvestment advisor</h1>
+            <p class="text-muted mb-0">A recommendation based on your available balance, cash reserve and product risk.</p>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4"><div class="card stat-card"><div class="stat-label">eWallet balance</div><div class="stat-value fs-4"><span th:replace="~{fragments/ui :: money(${r.balance})}"></span></div></div></div>
+        <div class="col-md-4"><div class="card stat-card"><div class="stat-label">Accessible cash reserve</div><div class="stat-value fs-4"><span th:replace="~{fragments/ui :: money(${r.reserve})}"></span></div></div></div>
+        <div class="col-md-4"><div class="card stat-card"><div class="stat-label">Idle funds above reserve</div><div class="stat-value fs-4"><span th:replace="~{fragments/ui :: money(${r.idleAmount})}"></span></div></div></div>
+    </div>
+
+    <th:block th:if="${r.available}">
+        <div class="card card-body mb-3 border-primary">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+                <div>
+                    <div class="small text-muted text-uppercase fw-semibold mb-1"><i class="bi bi-lightbulb me-1 text-warning"></i>Recommended action</div>
+                    <h2 class="h4">Move <span th:replace="~{fragments/ui :: money(${r.recommendedAmount})}"></span> into <span th:text="${r.product.name}">Product</span></h2>
+                    <p class="text-muted mb-2" th:text="${r.product.description}">Description</p>
+                    <span class="badge text-bg-light me-1" th:text="${r.product.type.label}">Type</span>
+                    <span class="badge" th:classappend="'text-bg-' + ${r.product.riskLevel.badge}" th:text="${r.product.riskLevel.label} + ' risk'">Risk</span>
+                </div>
+                <a th:href="@{/reinvest(productId=${r.product.id},amount=${r.recommendedAmount})}" class="btn btn-primary"><i class="bi bi-graph-up-arrow me-1"></i>Reinvest now</a>
+            </div>
+            <hr>
+            <p class="mb-0"><strong>Why this recommendation?</strong> Keep <span th:replace="~{fragments/ui :: money(${r.reserve})}"></span> accessible, then put up to RM 3,000 of the remaining idle balance to work. <span th:text="${r.product.name}">Product</span> fits your current risk ceiling and minimum investment range, with <strong th:text="${r.product.expectedReturn} + '% expected annual return'">return</strong>.</p>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6"><div class="card stat-card"><div class="stat-label">Estimated return in year one</div><div class="stat-value text-success"><span th:replace="~{fragments/ui :: money(${r.estimatedAnnualReturn})}"></span></div></div></div>
+            <div class="col-md-6"><div class="card stat-card"><div class="stat-label">Projected gain after five years</div><div class="stat-value text-success"><span th:replace="~{fragments/ui :: money(${r.projectedFiveYearGain})}"></span></div></div></div>
+        </div>
+        <div class="card">
+            <div class="card-header">Five-year growth comparison</div>
+            <div class="card-body">
+                <canvas id="advisorChart" height="110"></canvas>
+                <p class="small text-muted mt-3 mb-0">Projection assumes annual compounding at the expected return. Investment returns can vary and are not guaranteed.</p>
+            </div>
+        </div>
+        <script th:inline="javascript">
+            const cashProjection = /*[[${r.cashProjection}]]*/ [];
+            const investmentProjection = /*[[${r.investmentProjection}]]*/ [];
+            new Chart(document.getElementById('advisorChart'), {
+                type: 'line',
+                data: {
+                    labels: ['Now', 'Year 1', 'Year 2', 'Year 3', 'Year 4', 'Year 5'],
+                    datasets: [
+                        { label: 'Keep as cash', data: cashProjection, borderColor: '#94a3b8', backgroundColor: '#94a3b8', tension: 0.25 },
+                        { label: /*[[${r.product.name}]]*/ 'Investment', data: investmentProjection, borderColor: '#0f766e', backgroundColor: '#0f766e', tension: 0.25 }
+                    ]
+                },
+                options: {
+                    interaction: { intersect: false, mode: 'index' },
+                    scales: { y: { beginAtZero: false, ticks: { callback: value => 'RM ' + value.toLocaleString() } } },
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+        </script>
+    </th:block>
+
+    <div class="card placeholder-box" th:unless="${r.available}">
+        <div><i class="bi bi-safe"></i></div>
+        <h2 class="h4 mt-3">No reinvestment recommendation yet</h2>
+        <p class="text-muted">Your funds above the RM 1,000 reserve need to meet an active product's minimum investment. Your available balance remains untouched.</p>
+        <a th:href="@{/customer/dashboard}" class="btn btn-primary">Back to dashboard</a>
+    </div>
+</main>
+</body>
+</html>
