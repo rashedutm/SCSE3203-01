@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Audit Log · SegeraPay</title></head>
+<body>
+<main>
+    <div th:replace="~{fragments/ui :: pageHeader('Audit log', 'Review security and account activity across the platform')}"></div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <form th:action="@{/admin/audit-log}" method="get" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label for="audit-user" class="form-label">User</label>
+                    <input id="audit-user" type="text" name="user" class="form-control"
+                           th:value="${user}" placeholder="Email or name keyword">
+                </div>
+                <div class="col-md-3">
+                    <label for="audit-action" class="form-label">Action</label>
+                    <input id="audit-action" type="text" name="action" class="form-control"
+                           th:value="${action}" placeholder="e.g. LOGIN">
+                </div>
+                <div class="col-md-3">
+                    <label for="audit-date" class="form-label">Date</label>
+                    <input id="audit-date" type="date" name="date" class="form-control" th:value="${date}">
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header" th:text="${#lists.size(entries)} + ' audit entry/entries'">0 entries</div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>User</th>
+                    <th>Role</th>
+                    <th>Action</th>
+                    <th>Details</th>
+                    <th>IP address</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="entry : ${entries}">
+                    <td class="small text-nowrap" th:text="${#temporals.format(entry.timestamp, 'dd MMM yyyy, HH:mm')}">Date</td>
+                    <td th:text="${entry.userEmail}">email</td>
+                    <td th:text="${entry.role}">Role</td>
+                    <td><span class="badge text-bg-light border mono" th:text="${entry.action}">ACTION</span></td>
+                    <td class="small" th:text="${entry.details}">Details</td>
+                    <td class="mono small" th:text="${entry.ipAddress}">IP</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(entries)}">
+                    <td colspan="6" class="text-center text-muted py-4">No audit entries match the selected filters.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>

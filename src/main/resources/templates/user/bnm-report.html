@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>BNM Compliance Report · SegeraPay</title></head>
+<body>
+<main>
+    <div class="page-header d-flex justify-content-between align-items-start">
+        <div>
+            <h1>BNM compliance report</h1>
+            <p class="text-muted mb-0">Payout and eWallet compliance summary</p>
+        </div>
+        <button type="button" class="btn btn-outline-secondary" onclick="window.print()">
+            <i class="bi bi-printer me-1"></i>Print Report
+        </button>
+    </div>
+
+    <form th:action="@{/admin/bnm-report}" method="get" class="card mb-4">
+        <div class="card-body d-flex gap-3 align-items-end">
+            <div class="flex-grow-1">
+                <label for="period" class="form-label">Reporting period</label>
+                <select id="period" name="period" class="form-select" onchange="this.form.submit()">
+                    <option th:each="item : ${periods}" th:value="${item}" th:text="${item}"
+                            th:selected="${item == period}">Period</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Generate</button>
+        </div>
+    </form>
+
+    <div class="card mb-4">
+        <div class="card-header" th:text="${report.period}">Reporting period</div>
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <tbody>
+                <tr><th scope="row">Total payouts credited</th><td class="text-end"><span th:replace="~{fragments/ui :: money(${report.totalPayoutsCredited})}"></span></td></tr>
+                <tr><th scope="row">Total withdrawals</th><td class="text-end"><span th:replace="~{fragments/ui :: money(${report.totalWithdrawals})}"></span></td></tr>
+                <tr><th scope="row">Active eWallets</th><td class="text-end" th:text="${report.activeEWallets}">0</td></tr>
+                <tr><th scope="row">Verified eKYC users</th><td class="text-end" th:text="${report.verifiedEkycUsers}">0</td></tr>
+                <tr><th scope="row">Flagged high-risk transactions</th><td class="text-end" th:text="${report.flaggedHighRiskTransactions}">0</td></tr>
+                <tr><th scope="row">Unclaimed funds</th><td class="text-end"><span th:replace="~{fragments/ui :: money(${report.unclaimedFunds})}"></span></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">Monthly payouts vs. withdrawals</div>
+        <div class="card-body">
+            <canvas id="bnmChart" height="320"></canvas>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        const monthLabels = /*[[${report.monthLabels}]]*/ [];
+        const monthlyPayouts = /*[[${report.monthlyPayouts}]]*/ [];
+        const monthlyWithdrawals = /*[[${report.monthlyWithdrawals}]]*/ [];
+
+        new Chart(document.getElementById('bnmChart'), {
+            type: 'bar',
+            data: {
+                labels: monthLabels,
+                datasets: [
+                    {
+                        label: 'Payouts credited',
+                        data: monthlyPayouts,
+                        backgroundColor: '#0f766e',
+                        borderRadius: 6
+                    },
+                    {
+                        label: 'Withdrawals',
+                        data: monthlyWithdrawals,
+                        backgroundColor: '#d97706',
+                        borderRadius: 6
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom' } },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return 'RM ' + value.toLocaleString();
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</main>
+</body>
+</html>
