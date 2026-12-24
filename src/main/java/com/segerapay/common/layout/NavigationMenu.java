@@ -51,6 +51,8 @@ public final class NavigationMenu {
                             new MenuItem("Payout Report", "/payouts/report", "bar-chart"))),
                     new MenuSection("Security & eKYC", SECURITY, List.of(
                             new MenuItem("eKYC Reviews", "/ekyc/reviews", "person-check"))),
+                    new MenuSection("Notification Centre", WALLET, List.of(
+                            new MenuItem("Notifications", "/notifications", "bell"))),
                     new MenuSection("Account", SECURITY, List.of(
                             new MenuItem("My Profile", "/profile", "person-circle"))));
 
@@ -64,7 +66,8 @@ public final class NavigationMenu {
                     new MenuSection("Fraud & Risk", PAYOUT, List.of(
                             new MenuItem("Fraud Alerts", "/payouts/fraud", "exclamation-triangle"))),
                     new MenuSection("eWallet", WALLET, List.of(
-                            new MenuItem("Withdrawal Requests", "/withdrawals", "arrow-left-right"))),
+                            new MenuItem("Withdrawal Requests", "/withdrawals", "arrow-left-right"),
+                            new MenuItem("Notifications", "/notifications", "bell"))),
                     new MenuSection("Compliance", SECURITY, List.of(
                             new MenuItem("Reconciliation", "/reconciliation", "clipboard-data"))),
                     new MenuSection("Account", SECURITY, List.of(
@@ -84,6 +87,8 @@ public final class NavigationMenu {
                             new MenuItem("Disbursement Report", "/payouts/disbursements", "receipt"),
                             new MenuItem("Fraud Alerts", "/payouts/fraud", "exclamation-triangle"),
                             new MenuItem("Risk Rules", "/payouts/fraud/rules", "sliders"))),
+                    new MenuSection("Notification Centre", WALLET, List.of(
+                            new MenuItem("Notifications", "/notifications", "bell"))),
                     new MenuSection("Policy & Products", POLICY, List.of(
                             new MenuItem("Products", "/admin/products", "box-seam"),
                             new MenuItem("Charities", "/admin/charities", "heart"))));
