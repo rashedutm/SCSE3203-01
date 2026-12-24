@@ -19,8 +19,8 @@ public class PlaceholderController {
 
     @GetMapping({
             // Yousra - User, Security & Compliance
-            "/profile", "/ekyc", "/ekyc/reviews", "/reconciliation",
-            "/admin/users", "/admin/audit-log", "/admin/bnm-report",
+            "/reconciliation",
+            "/admin/audit-log", "/admin/bnm-report",
             // Arnob - Policy & Reinvestment
             "/policies", "/reinvest", "/donate", "/advisor", "/admin/products", "/admin/charities"
     })
