@@ -60,6 +60,29 @@ public class WalletService {
                 + amount.setScale(2).toPlainString() + ".");
     }
 
+    /** Credit with a custom description. Used by the Policy & Reinvestment module. */
+    public synchronized WalletTransaction credit(String email, BigDecimal amount, String reference, String description) {
+        if (amount == null || amount.signum() <= 0) throw new IllegalArgumentException("Credit amount must be positive.");
+        BigDecimal balance = getBalance(email).add(amount);
+        balances.put(key(email), balance);
+        return addTransaction(email, blankToDefault(description, "Credit " + reference), reference, amount, balance,
+                TransactionType.CREDIT, LocalDateTime.now());
+    }
+
+    /** Debit for a reinvestment or donation (Arnob's module). Fails if the balance is too low. */
+    public synchronized WalletTransaction debit(String email, BigDecimal amount, String reference, String description) {
+        if (amount == null || amount.signum() <= 0) throw new IllegalArgumentException("Wallet amount must be greater than zero.");
+        BigDecimal balance = getBalance(email);
+        if (balance.compareTo(amount) < 0) throw new IllegalStateException("Insufficient eWallet balance.");
+        BigDecimal newBalance = balance.subtract(amount);
+        balances.put(key(email), newBalance);
+        WalletTransaction tx = addTransaction(email, blankToDefault(description, "Debit " + reference), reference, amount,
+                newBalance, TransactionType.DEBIT, LocalDateTime.now());
+        notificationService.add(email, blankToDefault(description, "Wallet debit") + " " + reference + ": RM "
+                + amount.setScale(2).toPlainString() + " deducted from your wallet.");
+        return tx;
+    }
+
     public synchronized List<BankAccount> getBankAccounts(String email) {
         return List.copyOf(bankAccounts.getOrDefault(key(email), List.of()));
     }
@@ -163,11 +186,12 @@ public class WalletService {
         throw new IllegalArgumentException("This withdrawal request is no longer pending.");
     }
 
-    private void addTransaction(String email, String description, String reference, BigDecimal amount,
-                                BigDecimal balance, TransactionType type, LocalDateTime date) {
-        transactions.computeIfAbsent(key(email), ignored -> new ArrayList<>()).add(
-                new WalletTransaction("TX-" + transactionSequence.getAndIncrement(), date,
-                        description, reference, amount, balance, type));
+    private WalletTransaction addTransaction(String email, String description, String reference, BigDecimal amount,
+                                             BigDecimal balance, TransactionType type, LocalDateTime date) {
+        WalletTransaction transaction = new WalletTransaction("TX-" + transactionSequence.getAndIncrement(), date,
+                description, reference, amount, balance, type);
+        transactions.computeIfAbsent(key(email), ignored -> new ArrayList<>()).add(transaction);
+        return transaction;
     }
 
     private void seed() {

@@ -20,9 +20,7 @@ public class PlaceholderController {
     @GetMapping({
             // Yousra - User, Security & Compliance
             "/reconciliation",
-            "/admin/audit-log", "/admin/bnm-report",
-            // Arnob - Policy & Reinvestment
-            "/policies", "/reinvest", "/donate", "/advisor", "/admin/products", "/admin/charities"
+            "/admin/audit-log", "/admin/bnm-report"
     })
     public String comingSoon(HttpServletRequest request, Model model) {
         String path = request.getRequestURI().substring(request.getContextPath().length());

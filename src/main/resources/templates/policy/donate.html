@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Donate · SegeraPay</title></head>
+<body>
+<main>
+    <div class="page-header">
+        <div>
+            <h1>Donate to an approved charity</h1>
+            <p class="text-muted mb-0">Make a secure eWallet donation and receive a transaction receipt.</p>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <div class="card card-body mb-3 bg-white">
+                <div class="small text-muted">Available eWallet balance</div>
+                <div class="fs-3 fw-bold"><span th:replace="~{fragments/ui :: money(${balance})}"></span></div>
+            </div>
+            <form class="card card-body" method="post" novalidate th:action="@{/donate/confirm}" th:object="${form}">
+                <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+                    <div th:each="error : ${#fields.globalErrors()}" th:text="${error}">Error</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="charityId">Approved charity</label>
+                    <select class="form-select" id="charityId" th:field="*{charityId}" th:errorclass="is-invalid">
+                        <option value="">Choose a charity…</option>
+                        <option th:each="c : ${charities}" th:value="${c.id}" th:text="${c.name} + ' · ' + ${c.category} + ' · ' + ${c.location}"></option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{charityId}"></div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" for="amount">Donation amount</label>
+                    <div class="input-group has-validation">
+                        <span class="input-group-text">RM</span>
+                        <input type="number" step="0.01" min="1" class="form-control" id="amount" th:field="*{amount}" th:errorclass="is-invalid" placeholder="0.00">
+                        <div class="invalid-feedback" th:errors="*{amount}"></div>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-end">
+                    <button class="btn btn-primary" type="submit">Review donation<i class="bi bi-arrow-right ms-1"></i></button>
+                </div>
+            </form>
+        </div>
+        <div class="col-lg-5">
+            <div class="card h-100">
+                <div class="card-header"><i class="bi bi-patch-check me-1"></i>Verified organisations</div>
+                <div class="card-body small text-muted">
+                    Only active charities from the approved catalogue appear here. Your receipt retains the charity and registration details at the time of donation.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mt-4">
+        <div class="card-header">My donation receipts</div>
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead><tr><th>Receipt</th><th>Date</th><th>Charity</th><th class="text-end">Amount</th><th>Status</th></tr></thead>
+                <tbody>
+                <tr th:each="d : ${donations}">
+                    <td><a class="mono" th:href="@{/donate/receipt/{id}(id=${d.receiptNumber})}" th:text="${d.receiptNumber}">Receipt</a></td>
+                    <td th:text="${#temporals.format(d.donatedAt, 'dd MMM yyyy, HH:mm')}">Date</td>
+                    <td th:text="${d.charityName}">Charity</td>
+                    <td class="text-end"><span th:replace="~{fragments/ui :: money(${d.amount})}"></span></td>
+                    <td><span class="badge text-bg-success">Completed</span></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(donations)}"><td colspan="5" class="text-center text-muted py-4">No donations made yet.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>
