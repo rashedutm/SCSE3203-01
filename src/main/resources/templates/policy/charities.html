@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Approved Charities · SegeraPay</title></head>
+<body>
+<main>
+    <div class="page-header">
+        <div>
+            <h1>Approved charity catalogue</h1>
+            <p class="text-muted mb-0"><span th:text="${activeCharities}">0</span> approved of <span th:text="${totalCharities}">0</span> registered charities.</p>
+        </div>
+        <a th:href="@{/admin/charities/new}" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>Add charity</a>
+    </div>
+
+    <form class="card card-body mb-3" method="get" th:action="@{/admin/charities}">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-6">
+                <label class="form-label small" for="q">Search charities</label>
+                <input class="form-control" id="q" name="q" th:value="${q}" placeholder="Charity ID, name or category">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small" for="active">Status</label>
+                <select class="form-select" id="active" name="active">
+                    <option value="">All statuses</option>
+                    <option value="true" th:selected="${active == true}">Approved</option>
+                    <option value="false" th:selected="${active == false}">Inactive</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2 justify-content-end">
+                <a th:href="@{/admin/charities}" class="btn btn-light">Clear</a>
+                <button class="btn btn-primary" type="submit"><i class="bi bi-search me-1"></i>Search</button>
+            </div>
+        </div>
+    </form>
+
+    <div class="card">
+        <div class="card-header" th:text="${#lists.size(charities)} + ' charity record(s)'">Charities</div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                <tr><th>Charity</th><th>Registration</th><th>Category</th><th>Location</th><th>Approved on</th><th>Status</th><th class="text-end">Actions</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${charities}">
+                    <td style="min-width:240px">
+                        <div class="fw-semibold" th:text="${c.name}">Charity</div>
+                        <div class="mono small text-muted" th:text="${c.id}">ID</div>
+                        <div class="small text-muted mt-1" th:text="${c.description}">Description</div>
+                    </td>
+                    <td class="mono small" th:text="${c.registrationNumber}">Registration</td>
+                    <td th:text="${c.category}">Category</td>
+                    <td th:text="${c.location}">Location</td>
+                    <td class="text-nowrap small" th:text="${#temporals.format(c.approvedOn, 'dd MMM yyyy')}">Date</td>
+                    <td><span class="badge rounded-pill" th:classappend="${c.active} ? 'text-bg-success' : 'text-bg-secondary'" th:text="${c.active} ? 'Approved' : 'Inactive'">Status</span></td>
+                    <td>
+                        <div class="d-flex gap-2 justify-content-end">
+                            <a th:href="@{/admin/charities/{id}/edit(id=${c.id})}" class="btn btn-sm btn-outline-primary">Edit</a>
+                            <form th:if="${c.active}" method="post" th:action="@{/admin/charities/{id}/deactivate(id=${c.id})}">
+                                <button class="btn btn-sm btn-outline-danger" type="submit" th:data-confirm="'Deactivate ' + ${c.name} + '?'">Deactivate</button>
+                            </form>
+                            <form th:unless="${c.active}" method="post" th:action="@{/admin/charities/{id}/activate(id=${c.id})}">
+                                <button class="btn btn-sm btn-outline-success" type="submit">Activate</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(charities)}"><td colspan="7" class="text-center text-muted py-5">No charities match your search.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>

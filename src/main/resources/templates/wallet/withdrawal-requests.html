@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Withdrawal Requests · SegeraPay</title></head>
+<body>
+<main>
+    <div class="page-header">
+        <div>
+            <h1>Withdrawal Requests</h1>
+            <p class="text-muted mb-0">Review customer requests and record the processing decision.</p>
+        </div>
+        <span class="badge text-bg-warning fs-6"
+              th:text="${#lists.size(requests.?[status.name() == 'PENDING'])} + ' pending'">0 pending</span>
+    </div>
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>Request</th><th>Customer</th><th>Bank account</th><th class="text-end">Amount</th><th>Status</th><th>Finance remarks / action</th></tr></thead>
+                <tbody>
+                <tr th:each="request : ${requests}">
+                    <td>
+                        <div class="mono" th:text="${request.id}">WD-2026-001</div>
+                        <div class="small text-muted" th:text="${#temporals.format(request.createdAt, 'dd MMM yyyy, HH:mm')}">Date</div>
+                    </td>
+                    <td>
+                        <div th:text="${request.customerName}">Customer</div>
+                        <div class="small text-muted" th:text="${request.customerEmail}">email</div>
+                    </td>
+                    <td>
+                        <div th:text="${request.bankAccount.bankName}">Bank</div>
+                        <div class="small text-muted mono" th:text="${request.bankAccount.maskedAccountNumber}">Account</div>
+                    </td>
+                    <td class="text-end"><span th:replace="~{fragments/ui :: money(${request.amount})}"></span></td>
+                    <td><span class="badge rounded-pill" th:classappend="'text-bg-' + ${request.status.badge}"
+                              th:text="${request.status.label}">Pending</span></td>
+                    <td>
+                        <form th:if="${request.status.name() == 'PENDING'}" class="d-flex flex-column gap-2"
+                              th:action="@{/withdrawals/{id}/process(id=${request.id})}" method="post">
+                            <input name="remarks" class="form-control form-control-sm" placeholder="Optional process remarks">
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-sm btn-success" type="submit">
+                                    <i class="bi bi-check-lg me-1"></i>Process
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger" type="submit"
+                                        th:formaction="@{/withdrawals/{id}/reject(id=${request.id})}"
+                                        onclick="return confirm('Reject this request and return the funds to the customer?')">
+                                    Reject
+                                </button>
+                            </div>
+                        </form>
+                        <div th:unless="${request.status.name() == 'PENDING'}" class="small text-muted"
+                             th:text="${request.remarks}">Decision remarks</div>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(requests)}"><td colspan="6" class="text-center text-muted py-4">No withdrawal requests.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>

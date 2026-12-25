@@ -68,7 +68,7 @@ In the VS Code terminal, inside the project folder:
 ```
 
 - Wait for `Started SegerapayApplication`. The first run takes a few minutes while it downloads libraries.
-- Open **http://localhost:8080**.
+- Open **http://localhost:8081**.
 - To stop it, press `Ctrl + C` in the terminal.
 - You can also open `SegerapayApplication.java` and click **Run** above `main`.
 
@@ -91,7 +91,7 @@ All accounts use the password **`demo123`**. You can also click an account on th
 
 | Problem | Fix |
 |---|---|
-| `Port 8080 was already in use` | Another copy is still running. Close the other terminal, or restart the PC. |
+| `Port 8081 was already in use` | Another copy is still running. Close the other terminal, or restart the PC. |
 | `java is not recognized` / wrong version | Reinstall Temurin 21 with "Set JAVA_HOME" ticked, then open a **new** terminal. |
 | `Ambiguous mapping` on start | You added a page but did not remove its URL from `PlaceholderController.java` (section 7, step 2). |
 | Page looks unstyled | Bootstrap, the icons and Chart.js load from the internet. Check your connection. |
@@ -196,22 +196,22 @@ Package `com.segerapay.wallet` · templates in `templates/wallet/`
 Package `com.segerapay.policy` · templates in `templates/policy/`
 
 **Policy & Product Management**
-- [ ] **My Policies** (`/policies`, Customer) – policy cards (policy no., product, coverage, status). Clicking one opens a detail page (`/policies/{id}`).
-- [ ] **Products** (`/admin/products`, Admin) – a list of reinvestment products (name, type, expected return, minimum amount) with Add, Edit and Deactivate.
-- [ ] **Charities** (`/admin/charities`, Admin) – a list with Add, Edit and Deactivate.
+- [x] **My Policies** (`/policies`, Customer) – policy cards (policy no., product, coverage, status). Clicking one opens a detail page (`/policies/{id}`).
+- [x] **Products** (`/admin/products`, Admin) – a list of reinvestment products (name, type, expected return, minimum amount) with Add, Edit and Deactivate.
+- [x] **Charities** (`/admin/charities`, Admin) – a list with Add, Edit and Deactivate.
 
 **Reinvestment & Donation**
-- [ ] **Reinvest** (`/reinvest`, Customer) – choose a product and enter an amount from the wallet balance, then a confirm step and a success page.
-- [ ] **Donate** (`/donate`, Customer) – choose a charity and an amount, then a confirm step and a "thank you" page.
+- [x] **Reinvest** (`/reinvest`, Customer) – pay an existing policy premium or purchase a new investment policy from an active product, then confirm and receive a success record.
+- [x] **Donate** (`/donate`, Customer) – choose an approved charity and an amount, then confirm and receive a printable donation receipt.
 
 **Smart Reinvestment Advisor**
-- [ ] **Smart Advisor** (`/advisor`, Customer):
+- [x] **Smart Advisor** (`/advisor`, Customer):
   - a recommendation based on the idle balance, for example "Move RM 3,000 into X"
   - the reason for the recommendation
   - a Chart.js chart comparing projected growth
   - a "Reinvest now" button that goes to `/reinvest`
 
-**Also:** replace the **DEMO** numbers on `dashboard/customer.html` (Active policies, Smart advice card). `/policies/{id}` is already Customer-only, because `AccessRules` covers everything under `/policies`.
+**Also:** [x] replaced the **DEMO** Active policies number, eWallet balance and Smart advice card on `dashboard/customer.html` with service data. `/policies/{id}` is already Customer-only, because `AccessRules` covers everything under `/policies`.
 
 ### Rashedur (leader)
 - [x] Project skeleton, shared layout, login, role sidebar, dashboards

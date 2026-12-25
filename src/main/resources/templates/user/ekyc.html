@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>eKYC Verification · SegeraPay</title></head>
+<body>
+<main>
+    <div class="page-header">
+        <div>
+            <h1>eKYC Verification</h1>
+            <p class="text-muted mb-0">Submit your identity details for verification.</p>
+        </div>
+        <span class="badge fs-6"
+              th:classappend="${submission.status == 'Verified'} ? 'text-bg-success' : (${submission.status == 'Rejected'} ? 'text-bg-danger' : (${submission.status == 'Pending'} ? 'text-bg-warning' : 'text-bg-secondary'))"
+              th:text="${submission.status}">Not submitted</span>
+    </div>
+
+    <section class="card card-body mb-4" th:if="${submission.remarks != null and !#strings.isEmpty(submission.remarks)}">
+        <h2 class="h5">Reviewer remarks</h2>
+        <p class="mb-0" th:text="${submission.remarks}">Remarks appear here.</p>
+    </section>
+
+    <section class="card card-body">
+        <h2 class="h5 mb-3">Submit your details</h2>
+        <p class="text-muted" th:if="${submission.submittedAt != null}">
+            Last submitted <span th:text="${#temporals.format(submission.submittedAt, 'dd MMM yyyy, HH:mm')}">date</span>.
+            You may submit updated details for another review.
+        </p>
+        <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+        <form th:action="@{/ekyc}" method="post" enctype="multipart/form-data">
+            <div class="mb-3">
+                <label for="fullName" class="form-label">Full name as shown on IC</label>
+                <input type="text" id="fullName" name="fullName" class="form-control"
+                       th:value="${submission.fullName}" required>
+            </div>
+            <div class="mb-3">
+                <label for="icNumber" class="form-label">IC number</label>
+                <input type="text" id="icNumber" name="icNumber" class="form-control"
+                       th:value="${submission.icNumber}" placeholder="990512-01-5432" required>
+            </div>
+            <div class="mb-3">
+                <label for="address" class="form-label">Residential address</label>
+                <textarea id="address" name="address" class="form-control" rows="3"
+                          th:text="${submission.address}" required></textarea>
+            </div>
+            <div class="mb-3">
+                <label for="document" class="form-label">Identity document</label>
+                <input type="file" id="document" name="document" class="form-control" accept="image/*,.pdf">
+                <div class="form-text" th:if="${submission.documentName != null and !#strings.isEmpty(submission.documentName)}">
+                    Current file: <span th:text="${submission.documentName}">document.pdf</span>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Submit for review</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Review Reinvestment · SegeraPay</title></head>
+<body>
+<main>
+    <div class="page-header">
+        <div>
+            <h1>Review reinvestment</h1>
+            <p class="text-muted mb-0">Check the details before your eWallet is debited.</p>
+        </div>
+    </div>
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <div class="card">
+                <div class="card-header" th:text="${selection.type.label}">Reinvestment</div>
+                <div class="card-body">
+                    <dl class="dl-grid">
+                        <dt>Selection</dt><dd th:text="${selection.targetName}">Product</dd>
+                        <dt th:if="${selection.policy != null}">Policy</dt><dd th:if="${selection.policy != null}" class="mono" th:text="${selection.policy.id}">Policy</dd>
+                        <dt th:if="${selection.product != null}">Expected return</dt><dd th:if="${selection.product != null}" th:text="${selection.product.expectedReturn} + '% per year'">Return</dd>
+                        <dt th:if="${selection.product != null}">Investment risk</dt><dd th:if="${selection.product != null}" th:text="${selection.product.riskLevel.label}">Risk</dd>
+                        <dt>Amount</dt><dd class="fs-5 fw-bold"><span th:replace="~{fragments/ui :: money(${form.amount})}"></span></dd>
+                        <dt>Payment method</dt><dd>SegeraPay eWallet</dd>
+                        <dt>Balance after payment</dt><dd><span th:replace="~{fragments/ui :: money(${balance.subtract(form.amount)})}"></span></dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <form class="card card-body" method="post" th:action="@{/reinvest/complete}">
+                <h2 class="h6">Confirm your payment</h2>
+                <p class="small text-muted">The amount will be deducted immediately and a completed transaction record will be created.</p>
+                <input type="hidden" name="type" th:value="${form.type}">
+                <input type="hidden" name="policyId" th:value="${form.policyId}">
+                <input type="hidden" name="productId" th:value="${form.productId}">
+                <input type="hidden" name="amount" th:value="${form.amount}">
+                <div class="d-grid gap-2">
+                    <button class="btn btn-primary" type="submit"><i class="bi bi-check2-circle me-1"></i>Confirm and pay</button>
+                    <a th:href="@{/reinvest}" class="btn btn-light">Back to edit</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

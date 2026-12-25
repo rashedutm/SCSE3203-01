@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Review Donation · SegeraPay</title></head>
+<body>
+<main>
+    <div class="page-header">
+        <div><h1>Review donation</h1><p class="text-muted mb-0">Check the charity and amount before completing your donation.</p></div>
+    </div>
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <div class="card">
+                <div class="card-header">Donation details</div>
+                <div class="card-body">
+                    <dl class="dl-grid">
+                        <dt>Charity</dt><dd class="fw-semibold" th:text="${charity.name}">Charity</dd>
+                        <dt>Registration</dt><dd class="mono" th:text="${charity.registrationNumber}">Registration</dd>
+                        <dt>Category</dt><dd th:text="${charity.category}">Category</dd>
+                        <dt>Amount</dt><dd class="fs-5 fw-bold"><span th:replace="~{fragments/ui :: money(${form.amount})}"></span></dd>
+                        <dt>Payment method</dt><dd>SegeraPay eWallet</dd>
+                        <dt>Balance after donation</dt><dd><span th:replace="~{fragments/ui :: money(${balance.subtract(form.amount)})}"></span></dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <form class="card card-body" method="post" th:action="@{/donate/complete}">
+                <h2 class="h6">Confirm your donation</h2>
+                <p class="small text-muted">Your wallet will be debited immediately and a printable receipt will be issued.</p>
+                <input type="hidden" name="charityId" th:value="${form.charityId}">
+                <input type="hidden" name="amount" th:value="${form.amount}">
+                <div class="d-grid gap-2">
+                    <button class="btn btn-primary" type="submit"><i class="bi bi-heart-fill me-1"></i>Confirm and donate</button>
+                    <a th:href="@{/donate}" class="btn btn-light">Back to edit</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

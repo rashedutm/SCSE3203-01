@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Review eKYC · SegeraPay</title></head>
+<body>
+<main>
+    <div class="page-header">
+        <div>
+            <h1>Review eKYC</h1>
+            <p class="text-muted mb-0">Check the submitted identity information.</p>
+        </div>
+        <a class="btn btn-outline-secondary" th:href="@{/ekyc/reviews}">Back to reviews</a>
+    </div>
+
+    <section class="card card-body mb-4">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+            <div>
+                <h2 class="h5 mb-1" th:text="${submission.fullName}">Full name</h2>
+                <div class="text-muted" th:text="${submission.customerEmail}">email</div>
+            </div>
+            <span class="badge"
+                  th:classappend="${submission.status == 'Verified'} ? 'text-bg-success' : (${submission.status == 'Rejected'} ? 'text-bg-danger' : 'text-bg-warning')"
+                  th:text="${submission.status}">Pending</span>
+        </div>
+        <dl class="row mb-0">
+            <dt class="col-sm-3">IC number</dt>
+            <dd class="col-sm-9" th:text="${submission.icNumber}">IC number</dd>
+            <dt class="col-sm-3">Address</dt>
+            <dd class="col-sm-9" th:text="${submission.address}">Address</dd>
+            <dt class="col-sm-3">Document</dt>
+            <dd class="col-sm-9" th:text="${#strings.isEmpty(submission.documentName) ? 'No file uploaded' : submission.documentName}">Document</dd>
+            <dt class="col-sm-3">Submitted</dt>
+            <dd class="col-sm-9" th:text="${submission.submittedAt == null ? '-' : #temporals.format(submission.submittedAt, 'dd MMM yyyy, HH:mm')}">date</dd>
+            <dt class="col-sm-3" th:if="${!#strings.isEmpty(submission.remarks)}">Previous remarks</dt>
+            <dd class="col-sm-9" th:if="${!#strings.isEmpty(submission.remarks)}" th:text="${submission.remarks}">Remarks</dd>
+        </dl>
+    </section>
+
+    <section class="card card-body">
+        <h2 class="h5 mb-3">Record review decision</h2>
+        <form th:action="@{/ekyc/reviews/{id}(id=${submission.id})}" method="post">
+            <div class="mb-3">
+                <label for="remarks" class="form-label">Remarks for customer</label>
+                <textarea id="remarks" name="remarks" class="form-control" rows="3"
+                          th:text="${submission.remarks}"></textarea>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" name="decision" value="approve" class="btn btn-success">Approve</button>
+                <button type="submit" name="decision" value="reject" class="btn btn-outline-danger">Reject</button>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

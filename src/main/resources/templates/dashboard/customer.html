@@ -14,13 +14,12 @@
 
     <div class="row g-3 mb-4">
         <div class="col-md-6 col-xl-4">
-            <!-- eWallet (Tanzid): replace with the real balance in Phase 2 -->
             <div class="card stat-card" style="background:linear-gradient(135deg,#0f766e,#0f4f63);color:#fff;border:0">
                 <div class="d-flex justify-content-between">
-                    <span class="stat-label" style="color:#cde8e4">eWallet balance <span class="demo-tag">DEMO</span></span>
+                    <span class="stat-label" style="color:#cde8e4">eWallet balance</span>
                     <i class="bi bi-wallet2 fs-4"></i>
                 </div>
-                <div class="stat-value">RM 4,970.00</div>
+                <div class="stat-value"><span th:replace="~{fragments/ui :: money(${walletBalance})}"></span></div>
                 <div class="d-flex gap-2 mt-3">
                     <a th:href="@{/wallet/withdraw}" class="btn btn-sm btn-light">Withdraw</a>
                     <a th:href="@{/reinvest}" class="btn btn-sm btn-outline-light">Reinvest</a>
@@ -40,16 +39,17 @@
             </div>
         </div>
         <div class="col-sm-6 col-xl-4">
-            <!-- Policy (Arnob) -->
-            <div class="card stat-card">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div>
-                        <div class="stat-label">Active policies <span class="demo-tag">DEMO</span></div>
-                        <div class="stat-value">2</div>
+            <a th:href="@{/policies}" class="text-decoration-none text-reset">
+                <div class="card stat-card">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="stat-label">Active policies</div>
+                            <div class="stat-value" th:text="${activePolicyCount}">0</div>
+                        </div>
+                        <div class="stat-icon icon-blue"><i class="bi bi-shield-check"></i></div>
                     </div>
-                    <div class="stat-icon icon-blue"><i class="bi bi-shield-check"></i></div>
                 </div>
-            </div>
+            </a>
         </div>
     </div>
 
@@ -77,13 +77,16 @@
             </div>
         </div>
         <div class="col-lg-4">
-            <!-- Smart Advisor (Arnob) -->
             <div class="card h-100">
-                <div class="card-header"><i class="bi bi-lightbulb me-1 text-warning"></i>Smart advice <span class="demo-tag">DEMO</span></div>
-                <div class="card-body">
-                    <p class="mb-2">You have <strong>RM 4,970.00</strong> sitting idle in your wallet.</p>
-                    <p class="text-muted small">Moving RM 3,000 into a savings plan could earn an estimated RM 105 a year.</p>
+                <div class="card-header"><i class="bi bi-lightbulb me-1 text-warning"></i>Smart advice</div>
+                <div class="card-body" th:if="${advice.available}">
+                    <p class="mb-2">You have <strong><span th:replace="~{fragments/ui :: money(${advice.idleAmount})}"></span></strong> above your cash reserve.</p>
+                    <p class="text-muted small">Moving <span th:replace="~{fragments/ui :: money(${advice.recommendedAmount})}"></span> into <span th:text="${advice.product.name}">the recommended product</span> could earn an estimated <strong><span th:replace="~{fragments/ui :: money(${advice.estimatedAnnualReturn})}"></span></strong> in year one.</p>
                     <a th:href="@{/advisor}" class="btn btn-outline-primary btn-sm">See recommendation</a>
+                </div>
+                <div class="card-body" th:unless="${advice.available}">
+                    <p class="text-muted small">Your funds above the RM 1,000 reserve do not yet meet an active product's minimum investment.</p>
+                    <a th:href="@{/advisor}" class="btn btn-outline-primary btn-sm">View advice</a>
                 </div>
             </div>
         </div>
