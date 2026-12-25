@@ -5,7 +5,6 @@ import com.segerapay.common.layout.NavigationMenu;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
 
 /**
  * Shows a "coming soon" page for sidebar links that nobody has built yet,
@@ -17,11 +16,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class PlaceholderController {
 
-    @GetMapping({
-            // Yousra - User, Security & Compliance
-            "/reconciliation",
-            "/admin/audit-log", "/admin/bnm-report"
-    })
+    // Phase 1: every sidebar page is now built, so no URL is mapped here.
+    // To use it again for a new unbuilt page, add:  @GetMapping({"/your/url"})
     public String comingSoon(HttpServletRequest request, Model model) {
         String path = request.getRequestURI().substring(request.getContextPath().length());
         MenuSection section = NavigationMenu.sectionOf(path).orElse(null);

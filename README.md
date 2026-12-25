@@ -68,7 +68,7 @@ In the VS Code terminal, inside the project folder:
 ```
 
 - Wait for `Started SegerapayApplication`. The first run takes a few minutes while it downloads libraries.
-- Open **http://localhost:8080**.
+- Open **http://localhost:8081**.
 - To stop it, press `Ctrl + C` in the terminal.
 - You can also open `SegerapayApplication.java` and click **Run** above `main`.
 
@@ -91,7 +91,7 @@ All accounts use the password **`demo123`**. You can also click an account on th
 
 | Problem | Fix |
 |---|---|
-| `Port 8080 was already in use` | Another copy is still running. Close the other terminal, or restart the PC. |
+| `Port 8081 was already in use` | Another copy is still running. Close the other terminal, or restart the PC. |
 | `java is not recognized` / wrong version | Reinstall Temurin 21 with "Set JAVA_HOME" ticked, then open a **new** terminal. |
 | `Ambiguous mapping` on start | You added a page but did not remove its URL from `PlaceholderController.java` (section 7, step 2). |
 | Page looks unstyled | Bootstrap, the icons and Chart.js load from the internet. Check your connection. |

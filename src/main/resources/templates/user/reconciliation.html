@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Reconciliation · SegeraPay</title></head>
+<body>
+<main>
+    <div th:replace="~{fragments/ui :: pageHeader('Reconciliation', 'Compare payouts and wallet movements for finance review')}"></div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-6 col-xl-3">
+            <div class="card stat-card">
+                <div class="stat-label">Approved payouts</div>
+                <div class="stat-value"><span th:replace="~{fragments/ui :: money(${summary.approvedPayouts})}"></span></div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="card stat-card">
+                <div class="stat-label">Wallet credits</div>
+                <div class="stat-value"><span th:replace="~{fragments/ui :: money(${summary.walletCredits})}"></span></div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="card stat-card">
+                <div class="stat-label">Wallet withdrawals</div>
+                <div class="stat-value"><span th:replace="~{fragments/ui :: money(${summary.walletWithdrawals})}"></span></div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="card stat-card">
+                <div class="stat-label">Processed requests</div>
+                <div class="stat-value"><span th:replace="~{fragments/ui :: money(${summary.processedRequests})}"></span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>Reconciliation exceptions</span>
+            <span class="badge text-bg-warning" th:text="${#lists.size(exceptions)} + ' rows'">0 rows</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                <tr>
+                    <th>Reference</th>
+                    <th>Type</th>
+                    <th class="text-end">Expected</th>
+                    <th class="text-end">Recorded</th>
+                    <th>Issue</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="exception : ${exceptions}">
+                    <td class="mono fw-semibold" th:text="${exception.referenceId}">PO-2026-1004</td>
+                    <td th:text="${exception.type}">Type</td>
+                    <td class="text-end"><span th:replace="~{fragments/ui :: money(${exception.expectedAmount})}"></span></td>
+                    <td class="text-end"><span th:replace="~{fragments/ui :: money(${exception.recordedAmount})}"></span></td>
+                    <td class="small" th:text="${exception.issue}">Issue</td>
+                    <td>
+                        <span class="badge" th:classappend="${exception.status == 'Resolved'} ? ' text-bg-success' : ' text-bg-danger'"
+                              th:text="${exception.status}">Open</span>
+                    </td>
+                    <td class="text-end">
+                        <form th:if="${exception.status == 'Open'}"
+                              th:action="@{/reconciliation/{id}/resolve(id=${exception.id})}" method="post">
+                            <button type="submit" class="btn btn-sm btn-outline-success">Mark resolved</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(exceptions)}">
+                    <td colspan="7" class="text-center text-muted py-4">No reconciliation exceptions found.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>
