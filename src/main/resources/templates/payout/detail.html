@@ -13,9 +13,7 @@
             </ol></nav>
             <h1 class="d-flex align-items-center gap-2 flex-wrap">
                 <span class="mono" th:text="${p.id}">ID</span>
-                <th:block th:if="${role != 'CLAIMS_OFFICER' or p.status.name() != 'SUBMITTED'}">
-                    <span th:replace="~{fragments/ui :: statusBadge(${p.status})}"></span>
-                </th:block>
+                <span th:replace="~{fragments/ui :: statusBadge(${p.status})}"></span>
             </h1>
         </div>
         <!-- Claims officer actions -->
@@ -23,6 +21,7 @@
             <form th:if="${p.status.name() == 'SUBMITTED'}" th:action="@{/payouts/{id}/forward(id=${p.id})}" method="post">
                 <button class="btn btn-primary"><i class="bi bi-send me-1"></i>Verify &amp; send for approval</button>
             </form>
+            <a th:href="@{/payouts/{id}/edit(id=${p.id})}" class="btn btn-outline-primary"><i class="bi bi-pencil me-1"></i>Edit</a>
             <form th:action="@{/payouts/{id}/cancel(id=${p.id})}" method="post">
                 <button class="btn btn-outline-danger" data-confirm="Cancel this payout?"><i class="bi bi-x-circle me-1"></i>Cancel payout</button>
             </form>
